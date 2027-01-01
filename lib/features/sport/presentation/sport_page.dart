@@ -13,6 +13,7 @@ import '../domain/exercise_type.dart';
 import '../domain/sport_day.dart';
 import '../sport_routes.dart';
 import 'widgets/exercise_row.dart';
+import 'widgets/muscles_section.dart';
 import 'widgets/steps_summary.dart';
 import 'widgets/type_row.dart';
 
@@ -51,6 +52,8 @@ class SportPage extends ConsumerWidget {
     const SizedBox(height: 20),
     StepsSummary(day),
     for (final type in ExerciseType.values) TypeRow(type: type, day: day),
+    const AppDivider(space: 20),
+    MusclesSection(day),
     if (day.exercises.isNotEmpty) ...[
       const AppDivider(space: 20),
       const SectionTitle('Exos du jour'),

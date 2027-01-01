@@ -9,6 +9,7 @@ void main() {
     final container = await pumpApp(
       tester,
       location: '/sport',
+      size: tallScreen,
       seed: seedSport(
         exercises: [done(id: 'e', sets: 4, reps: 10, loadGrams: 42500)],
       ),
@@ -31,6 +32,7 @@ void main() {
     await pumpApp(
       tester,
       location: '/sport',
+      size: tallScreen,
       seed: seedSport(exercises: [done()]),
     );
     await tester.tapAndSettle(find.text('Développé couché'));
