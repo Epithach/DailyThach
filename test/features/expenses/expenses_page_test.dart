@@ -27,7 +27,8 @@ void main() {
 
   testWidgets('un mois sans mouvement affiche 0 €', (tester) async {
     await pumpApp(tester, location: '/depenses');
-    expect(findAmount('0 €'), findsNWidgets(3));
+    // Gagné, dépensé, solde, et le bas de l'échelle du graphique.
+    expect(findAmount('0 €'), findsNWidgets(4));
   });
 
   testWidgets('le sélecteur bascule entre solde, dépenses et rentrées', (

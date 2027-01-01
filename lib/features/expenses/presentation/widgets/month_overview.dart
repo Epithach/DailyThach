@@ -8,6 +8,7 @@ import '../../../../core/time/day.dart';
 import '../../../../core/widgets/segmented_control.dart';
 import '../../data/movement_repository.dart';
 import '../../domain/month_summary.dart';
+import 'month_chart.dart';
 
 /// Choix du sélecteur, gardé d'un mois à l'autre.
 final monthViewProvider = NotifierProvider<MonthViewNotifier, MonthView>(
@@ -21,16 +22,30 @@ class MonthViewNotifier extends Notifier<MonthView> {
   void select(MonthView view) => state = view;
 }
 
-/// Sélecteur solde, dépenses ou rentrées, avec la valeur correspondante.
-class MonthOverview extends ConsumerWidget {
+/// Sélecteur solde, dépenses ou rentrées, avec la valeur et la courbe.
+class MonthOverview extends ConsumerStatefulWidget {
   const MonthOverview({required this.month, super.key});
 
   final Month month;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MonthOverview> createState() => _MonthOverviewState();
+}
+
+class _MonthOverviewState extends ConsumerState<MonthOverview> {
+  /// Jour touché sur la courbe.
+  int? _selectedDay;
+
+  @override
+  Widget build(BuildContext context) {
+    final month = widget.month;
     final view = ref.watch(monthViewProvider);
-    final summary = ref.watch(monthSummaryProvider(month));
+    final curve = ref.watch(monthCurveProvider((month: month, view: view)));
+    // La courbe peut raccourcir après une suppression.
+    final day = (_selectedDay ?? 0) > curve.length ? null : _selectedDay;
+    final cents = day == null
+        ? ref.watch(monthSummaryProvider(month)).valueFor(view)
+        : curve[day - 1];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -44,16 +59,25 @@ class MonthOverview extends ConsumerWidget {
           children: [
             Expanded(
               child: Text(
-                '${view.label} du mois',
+                day == null
+                    ? '${view.label} du mois'
+                    : month.dayAt(day).dayMonthLabel,
                 style: AppText.body.copyWith(color: context.colors.muted),
               ),
             ),
             Text(
-              formatEuros(summary.valueFor(view)),
+              formatEuros(cents),
               key: const Key('valeur-du-mois'),
               style: AppText.strong.copyWith(fontSize: 20),
             ),
           ],
+        ),
+        const SizedBox(height: 12),
+        MonthChart(
+          month: month,
+          view: view,
+          selectedDay: day,
+          onDaySelected: (day) => setState(() => _selectedDay = day),
         ),
       ],
     );
