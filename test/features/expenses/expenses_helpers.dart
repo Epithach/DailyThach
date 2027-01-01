@@ -19,6 +19,7 @@ Movement movement({
   String counterparty = '',
   String note = '',
   String? categoryId,
+  Set<String> labelIds = const {},
 }) => Movement(
   id: id ?? 'm${(_count++).toString().padLeft(4, '0')}',
   type: type,
@@ -28,6 +29,7 @@ Movement movement({
   counterparty: counterparty,
   note: note,
   categoryId: categoryId,
+  labelIds: labelIds,
 );
 
 Movement income({int cents = 200000, String title = 'Salaire', Day? day}) =>

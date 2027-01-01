@@ -15,6 +15,7 @@ import '../../domain/movement.dart';
 import '../../domain/recurring_rule.dart';
 import '../movement_texts.dart';
 import 'delete_movement_sheet.dart';
+import 'label_picker.dart';
 import 'monthly_fields.dart';
 
 /// Petite fenêtre de saisie d'une dépense ou d'une rentrée.
@@ -60,6 +61,8 @@ class _MovementFormSheetState extends ConsumerState<MovementFormSheet> {
     final today = ref.read(todayProvider);
     return widget.month.contains(today) ? today : widget.month.lastDay;
   }
+
+  late Set<String> _labelIds = {...?widget.initial?.labelIds};
 
   /// Règle du mouvement modifié, lue une seule fois à l'ouverture.
   late final RecurringRule? _rule = ref.read(
@@ -108,6 +111,7 @@ class _MovementFormSheetState extends ConsumerState<MovementFormSheet> {
             note: _note.text.trim(),
             categoryId: _categoryId,
             recurrenceId: _edited?.recurrenceId,
+            labelIds: _labelIds,
           ),
           schedule: _isMonthly
               ? (dayOfMonth: _dayOfMonth ?? _day.day, endDay: _endDay)
@@ -233,6 +237,12 @@ class _MovementFormSheetState extends ConsumerState<MovementFormSheet> {
             textInputAction: TextInputAction.done,
           ),
         ),
+        const SizedBox(height: 14),
+        LabelPicker(
+          selectedIds: _labelIds,
+          onChanged: (ids) => setState(() => _labelIds = ids),
+        ),
+        const SizedBox(height: 4),
         MonthlyFields(
           isMonthly: _isMonthly,
           onMonthlyChanged: (value) => setState(() => _isMonthly = value),

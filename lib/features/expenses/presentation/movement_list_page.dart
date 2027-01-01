@@ -12,10 +12,13 @@ import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/load_error.dart';
+import '../data/label_repository.dart';
 import '../data/movement_repository.dart';
+import '../domain/label.dart';
 import '../domain/movement.dart';
 import '../domain/movement_groups.dart';
 import 'movement_texts.dart';
+import 'widgets/label_filter.dart';
 import 'widgets/movement_form_sheet.dart';
 import 'widgets/movement_row.dart';
 
@@ -32,6 +35,9 @@ class MovementListPage extends ConsumerStatefulWidget {
 
 class _MovementListPageState extends ConsumerState<MovementListPage> {
   final _selectedIds = <String>{};
+
+  /// Libellé qui filtre la liste, ou `null` pour tout voir.
+  String? _labelId;
 
   MovementType get type => widget.type;
   Month get month => widget.month;
@@ -59,9 +65,20 @@ class _MovementListPageState extends ConsumerState<MovementListPage> {
     final today = ref.watch(todayProvider);
     final texts = MovementTexts.of(type);
     final muted = AppText.small.copyWith(color: context.colors.muted);
-    final movements = [
+    final ofType = [
       for (final movement in ref.watch(monthMovementsProvider(month)))
         if (movement.type == type) movement,
+    ];
+    // Seuls les libellés présents ce mois-ci servent à filtrer.
+    final usedIds = {for (final m in ofType) ...m.labelIds};
+    final labels = [
+      for (final label in ref.watch(labelsProvider).value ?? const <Label>[])
+        if (usedIds.contains(label.id)) label,
+    ];
+    final labelId = usedIds.contains(_labelId) ? _labelId : null;
+    final movements = [
+      for (final movement in ofType)
+        if (labelId == null || movement.labelIds.contains(labelId)) movement,
     ];
     final total = movements.fold(0, (sum, m) => sum + m.amountCents);
 
@@ -133,6 +150,14 @@ class _MovementListPageState extends ConsumerState<MovementListPage> {
                 ),
               ],
             ),
+            if (labels.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              LabelFilter(
+                labels: labels,
+                selectedId: labelId,
+                onChanged: (id) => setState(() => _labelId = id),
+              ),
+            ],
             if (movements.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 24),
