@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -7,6 +8,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/time/today.dart';
 import '../../../../core/widgets/check_mark.dart';
 import '../../../../core/widgets/list_row.dart';
+import '../../chores_routes.dart';
 import '../../data/chore_repository.dart';
 import '../../domain/chore_status.dart';
 import '../chore_texts.dart';
@@ -23,6 +25,7 @@ class ChoreRow extends ConsumerWidget {
     final isDone = state.status == ChoreStatus.doneToday;
     return ListRow(
       title: chore.title,
+      onTap: () => context.go(ChoresPaths.chore(chore.id)),
       leading: state.status == ChoreStatus.upcoming
           ? null
           : _ChoreCheck(
