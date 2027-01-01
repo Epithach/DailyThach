@@ -15,6 +15,10 @@ extension ExerciseTypeIcon on ExerciseType {
   };
 }
 
+/// « 72,4 kg », toujours avec une décimale.
+String formatWeight(int grams) =>
+    '${grams ~/ 1000},${grams % 1000 ~/ 100}\u00A0kg';
+
 extension DoneExerciseTexts on DoneExercise {
   /// « 4 × 10 à 40 kg ». Vide si rien n'a été précisé.
   String get effortLabel {
