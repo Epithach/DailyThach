@@ -35,6 +35,18 @@ class Chore {
   /// Jours où la tâche a été cochée.
   final Set<Day> completedDays;
 
+  /// Copie cochée, ou décochée, pour [day].
+  Chore withCompletion(Day day, {required bool isDone}) => Chore(
+    id: id,
+    title: title,
+    start: start,
+    repetition: repetition,
+    description: description,
+    completedDays: isDone
+        ? {...completedDays, day}
+        : completedDays.difference({day}),
+  );
+
   Map<String, Object?> toJson() => {
     'id': id,
     'title': title,
