@@ -10,8 +10,10 @@ void main() {
     final container = await pumpApp(tester, location: '/menage');
     await tester.tapAndSettle(find.byTooltip('Ajouter une tâche'));
     await tester.fill('Titre', ' Changer les draps ');
-    await tester.tapAndSettle(find.text('Tous les jours'));
-    await tester.tapAndSettle(find.text('Toutes les semaines').last);
+    await tester.tapAndSettle(find.text('Tous les X'));
+    await tester.fill('Tous les', '1');
+    await tester.tapAndSettle(find.text('jours'));
+    await tester.tapAndSettle(find.text('semaines').last);
     await tester.tapAndSettle(find.text('Première fois'));
     await tester.tapAndSettle(find.text('20'));
     await tester.tapAndSettle(find.text('OK'));
