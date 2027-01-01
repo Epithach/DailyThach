@@ -85,6 +85,15 @@ final sportDayProvider = Provider.family<AsyncValue<SportDay>, Day>((ref, day) {
       );
 });
 
+/// Vrai dès la première saisie : pas, exo ou objectif, quel que soit le jour.
+final hasSportDataProvider = Provider<bool>((ref) {
+  bool hasItems(AsyncValue<Iterable<Object?>> items) =>
+      items.value?.isNotEmpty ?? false;
+  return hasItems(ref.watch(_stepsProvider).whenData((steps) => steps.keys)) ||
+      hasItems(ref.watch(_doneExercisesProvider)) ||
+      hasItems(ref.watch(_goalsProvider));
+});
+
 extension _Combine<A> on AsyncValue<A> {
   /// Prêt quand les deux valeurs le sont.
   AsyncValue<C> combine<B, C>(
