@@ -28,6 +28,15 @@ extension ChoreStatusTexts on ChoreStatus {
   };
 }
 
+extension ChoreStateTexts on ChoreState {
+  String get statusLabel => switch (status) {
+    ChoreStatus.overdue => 'En retard, prévue ${dueDay!.longLabel}',
+    ChoreStatus.dueToday => 'À faire aujourd’hui',
+    ChoreStatus.doneToday => 'Faite aujourd’hui',
+    ChoreStatus.upcoming => 'À venir',
+  };
+}
+
 extension ChoreDayTexts on Day {
   /// « lundi ».
   String get weekdayName => longLabel.split(' ').first;

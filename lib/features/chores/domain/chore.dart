@@ -36,16 +36,22 @@ class Chore {
   final Set<Day> completedDays;
 
   /// Copie cochée, ou décochée, pour [day].
-  Chore withCompletion(Day day, {required bool isDone}) => Chore(
-    id: id,
-    title: title,
-    start: start,
-    repetition: repetition,
-    description: description,
+  Chore withCompletion(Day day, {required bool isDone}) => copyWith(
     completedDays: isDone
         ? {...completedDays, day}
         : completedDays.difference({day}),
   );
+
+  Chore copyWith({String? description, Set<Day>? completedDays}) => Chore(
+    id: id,
+    title: title,
+    start: start,
+    repetition: repetition,
+    description: description ?? this.description,
+    completedDays: completedDays ?? this.completedDays,
+  );
+
+  bool isPlannedOn(Day day) => repetition.lastUntil(start, day) == day;
 
   Map<String, Object?> toJson() => {
     'id': id,
