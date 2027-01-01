@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,11 +10,13 @@ import '../../../core/time/today.dart';
 import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/buttons.dart';
+import '../chores_routes.dart';
 import '../data/chore_repository.dart';
 import '../domain/chore.dart';
 import '../domain/chore_status.dart';
 import 'chore_texts.dart';
 import 'widgets/chore_calendar.dart';
+import 'widgets/chore_form_sheet.dart';
 import 'widgets/description_sheet.dart';
 
 /// Fiche d'une tâche : descriptif, répétition et prochaines dates.
@@ -68,9 +71,47 @@ class ChorePage extends ConsumerWidget {
         ),
         const SizedBox(height: 22),
         ChoreCalendar(chore: chore, month: month, today: today),
+        const SizedBox(height: 24),
+        Row(
+          spacing: 10,
+          children: [
+            Expanded(
+              child: PillButton(
+                label: 'Supprimer',
+                icon: LucideIcons.trash2,
+                tone: ButtonTone.danger,
+                expand: true,
+                onPressed: () => _delete(context, ref, chore),
+              ),
+            ),
+            Expanded(
+              child: PillButton(
+                label: 'Modifier',
+                icon: LucideIcons.pencil,
+                expand: true,
+                onPressed: () => showAppSheet<void>(
+                  context,
+                  (context) => ChoreFormSheet(initial: chore),
+                ),
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }
+}
+
+Future<void> _delete(BuildContext context, WidgetRef ref, Chore chore) async {
+  final repository = ref.read(choreRepositoryProvider);
+  final confirmed = await confirmDeletion(
+    context,
+    title: 'Supprimer la tâche ?',
+    message: '« ${chore.title} » disparaîtra de la page Ménage.',
+  );
+  if (!confirmed) return;
+  if (context.mounted) context.go(ChoresPaths.home);
+  await repository.delete(chore.id);
 }
 
 class _Description extends StatelessWidget {

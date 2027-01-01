@@ -13,21 +13,26 @@ import '../../domain/repetition.dart';
 import 'next_dates.dart';
 import 'repetition_fields.dart';
 
-/// Saisie d'une tâche ménagère.
+/// Saisie d'une nouvelle tâche, ou modification de [initial].
 class ChoreFormSheet extends ConsumerStatefulWidget {
-  const ChoreFormSheet({super.key});
+  const ChoreFormSheet({this.initial, super.key});
+
+  final Chore? initial;
 
   @override
   ConsumerState<ChoreFormSheet> createState() => _ChoreFormSheetState();
 }
 
 class _ChoreFormSheetState extends ConsumerState<ChoreFormSheet> {
-  final _title = TextEditingController();
-  final _description = TextEditingController();
-  late Day _start = ref.read(todayProvider);
+  late final _title = TextEditingController(text: widget.initial?.title);
+  late final _description = TextEditingController(
+    text: widget.initial?.description,
+  );
+  late Day _start = widget.initial?.start ?? ref.read(todayProvider);
 
   /// `null` tant que le nombre saisi n'est pas valide.
-  Repetition? _repetition = const Repetition.daily();
+  late Repetition? _repetition =
+      widget.initial?.repetition ?? const Repetition.daily();
   String? _titleError;
   String? _repetitionError;
 
@@ -46,37 +51,43 @@ class _ChoreFormSheetState extends ConsumerState<ChoreFormSheet> {
       _repetitionError = repetition == null ? 'Au moins 1.' : null;
     });
     if (title.isEmpty || repetition == null) return;
-    await ref
-        .read(choreRepositoryProvider)
-        .save(
-          Chore(
-            id: newId(),
-            title: title,
-            start: _start,
-            repetition: repetition,
-            description: _description.text.trim(),
-          ),
-        );
+    // Les jours déjà cochés sont conservés.
+    final chore =
+        (widget.initial ?? Chore(id: newId(), title: title, start: _start))
+            .copyWith(
+              title: title,
+              start: _start,
+              repetition: repetition,
+              description: _description.text.trim(),
+            );
+    await ref.read(choreRepositoryProvider).save(chore);
     if (mounted) Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
     final today = ref.watch(todayProvider);
+    final isNew = widget.initial == null;
+    final firstDay = today.addMonths(-24);
     return AppSheet(
-      title: 'Nouvelle tâche',
-      actions: [PillButton(label: 'Ajouter la tâche', onPressed: _submit)],
+      title: isNew ? 'Nouvelle tâche' : 'Modifier la tâche',
+      actions: [
+        PillButton(
+          label: isNew ? 'Ajouter la tâche' : 'Enregistrer',
+          onPressed: _submit,
+        ),
+      ],
       children: [
         AppTextField(
           label: 'Titre',
           controller: _title,
-          autofocus: true,
+          autofocus: isNew,
           error: _titleError,
           onChanged: (_) => setState(() => _titleError = null),
         ),
         const SizedBox(height: 10),
         RepetitionFields(
-          initial: const Repetition.daily(),
+          initial: widget.initial?.repetition ?? const Repetition.daily(),
           error: _repetitionError,
           onChanged: (value) => setState(() {
             _repetition = value;
@@ -88,7 +99,8 @@ class _ChoreFormSheetState extends ConsumerState<ChoreFormSheet> {
           label: 'Première fois',
           value: _start,
           text: _start.relativeLabel(today),
-          firstDay: today.addMonths(-24),
+          // Une tâche ancienne garde une date de départ acceptée.
+          firstDay: _start.isBefore(firstDay) ? _start : firstDay,
           lastDay: today.addMonths(24),
           onChanged: (day) => setState(() => _start = day),
         ),
