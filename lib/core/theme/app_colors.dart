@@ -1,5 +1,49 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Niveau de contraste choisi dans les paramètres.
+enum AppContrast {
+  standard(0),
+  medium(.5),
+  high(1);
+
+  const AppContrast(this.strength);
+
+  /// Position entre la palette standard (0) et la palette contrastée (1).
+  final double strength;
+}
+
+/// Couleur principale. Chaque couleur a quatre versions, car une teinte lisible
+/// sur fond blanc ne l'est pas sur fond noir.
+enum AccentColor {
+  blue('Bleu', 0xFF2340C4, 0xFF0B1F8A, 0xFF93A5FF, 0xFFC3CDFF),
+  green('Vert', 0xFF00765E, 0xFF004D3C, 0xFF4FD1A5, 0xFFA3EDD2),
+  orange('Orange', 0xFFB4400F, 0xFF7A2600, 0xFFFF9F66, 0xFFFFCBAA),
+  pink('Rose', 0xFFB4236B, 0xFF7D0F45, 0xFFFF8DBD, 0xFFFFC4DD),
+  purple('Violet', 0xFF6B3FA0, 0xFF472171, 0xFFC3A1F5, 0xFFDFCBFF);
+
+  const AccentColor(
+    this.label,
+    this._light,
+    this._lightHigh,
+    this._dark,
+    this._darkHigh,
+  );
+
+  final String label;
+  final int _light;
+  final int _lightHigh;
+  final int _dark;
+  final int _darkHigh;
+
+  Color resolve(Brightness brightness, AppContrast contrast) {
+    final (standard, high) = switch (brightness) {
+      Brightness.light => (_light, _lightHigh),
+      Brightness.dark => (_dark, _darkHigh),
+    };
+    return Color.lerp(Color(standard), Color(high), contrast.strength)!;
+  }
+}
+
 /// Couleurs de la maquette, nommées par leur rôle et non par leur teinte.
 ///
 /// Un widget lit `context.colors.ink`, jamais `Color(0xFF111113)` : il suit
@@ -95,6 +139,40 @@ class AppColors extends ThemeExtension<AppColors> {
     edge: Color(0x1AFFFFFF),
     bodyBase: Color(0xFF222227),
     bodyMuscle: Color(0xFF34343B),
+  );
+
+  /// Palette correspondant aux réglages de l'utilisateur.
+  factory AppColors.resolve({
+    required Brightness brightness,
+    AppContrast contrast = AppContrast.standard,
+    AccentColor accent = AccentColor.blue,
+  }) {
+    final isLight = brightness == Brightness.light;
+    final standard = isLight ? light : dark;
+    final high = isLight ? _lightHigh : _darkHigh;
+    return standard
+        .lerp(high, contrast.strength)
+        .copyWith(accent: accent.resolve(brightness, contrast));
+  }
+
+  static final _lightHigh = light.copyWith(
+    ink: const Color(0xFF000000),
+    muted: const Color(0xFF3A3A40),
+    line: const Color(0xFF84848C),
+    fill: const Color(0xFFEDEDF0),
+    danger: const Color(0xFF8A1512),
+    target: const Color(0xFF7A2600),
+    success: const Color(0xFF004D3C),
+  );
+
+  static final _darkHigh = dark.copyWith(
+    ink: const Color(0xFFFFFFFF),
+    muted: const Color(0xFFD6D6DC),
+    line: const Color(0xFF7C7C86),
+    fill: const Color(0xFF1A1A1E),
+    danger: const Color(0xFFFFC1BB),
+    target: const Color(0xFFFFCBAA),
+    success: const Color(0xFFA3EDD2),
   );
 
   @override

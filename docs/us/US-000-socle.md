@@ -6,7 +6,7 @@ Branche `feature/socle` · dépend de : aucune
 
 Une application vide mais complète : quatre onglets, le style de la maquette en clair et en sombre, une base locale, les tests, la CI et le harnais Claude. Aucune US n'est traitée ici.
 
-## Comment c'est fait
+## Comment c’est fait
 
 - `lib/app` : démarrage, routes et barre d'onglets en verre.
 - `lib/core/time` : `Day` et `Month`, des dates sans heure, et `todayProvider`, qui change de jour à minuit.
