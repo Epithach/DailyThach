@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/money/money.dart';
@@ -27,17 +28,21 @@ class MovementFormSheet extends ConsumerStatefulWidget {
 }
 
 class _MovementFormSheetState extends ConsumerState<MovementFormSheet> {
-  late final Movement? _initial = widget.initial;
+  /// Mouvement en cours de modification. Devient `null` après « Dupliquer ».
+  late Movement? _edited = widget.initial;
   late final _amount = TextEditingController(
-    text: _initial == null ? '' : centsToInput(_initial.amountCents),
+    text: switch (widget.initial) {
+      null => '',
+      final movement => centsToInput(movement.amountCents),
+    },
   );
-  late final _title = TextEditingController(text: _initial?.title);
+  late final _title = TextEditingController(text: widget.initial?.title);
   late final _counterparty = TextEditingController(
-    text: _initial?.counterparty,
+    text: widget.initial?.counterparty,
   );
-  late final _note = TextEditingController(text: _initial?.note);
-  late Day _day = _initial?.day ?? ref.read(todayProvider);
-  late String? _categoryId = _initial?.categoryId;
+  late final _note = TextEditingController(text: widget.initial?.note);
+  late Day _day = widget.initial?.day ?? ref.read(todayProvider);
+  late String? _categoryId = widget.initial?.categoryId;
 
   /// Les erreurs n'apparaissent qu'après un premier essai de validation.
   bool _submitted = false;
@@ -67,7 +72,7 @@ class _MovementFormSheetState extends ConsumerState<MovementFormSheet> {
         .read(movementRepositoryProvider)
         .save(
           Movement(
-            id: _initial?.id ?? newId(),
+            id: _edited?.id ?? newId(),
             type: widget.type,
             amountCents: _amountCents,
             title: _title.text.trim(),
@@ -80,16 +85,60 @@ class _MovementFormSheetState extends ConsumerState<MovementFormSheet> {
     if (mounted) Navigator.of(context).pop();
   }
 
+  /// Garde les champs et passe en création, à la date du jour.
+  void _duplicate() => setState(() {
+    _edited = null;
+    _day = ref.read(todayProvider);
+  });
+
+  Future<void> _delete() async {
+    final movement = _edited!;
+    final confirmed = await confirmDeletion(
+      context,
+      title: MovementTexts.of(widget.type).deleteTitle,
+      message:
+          '${movement.title}, ${formatEuros(movement.amountCents)}. '
+          'Cette suppression est définitive.',
+    );
+    if (!confirmed) return;
+    await ref.read(movementRepositoryProvider).delete(movement.id);
+    if (mounted) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final today = ref.watch(todayProvider);
     final categories = ref.watch(categoriesOfTypeProvider(widget.type));
     final texts = MovementTexts.of(widget.type);
     return AppSheet(
-      title: _initial == null ? texts.newTitle : texts.editTitle,
+      title: _edited == null ? texts.newTitle : texts.editTitle,
       actions: [
+        if (_edited != null)
+          Row(
+            spacing: 10,
+            children: [
+              Expanded(
+                child: PillButton(
+                  label: 'Dupliquer',
+                  icon: LucideIcons.copy,
+                  tone: ButtonTone.soft,
+                  expand: true,
+                  onPressed: _duplicate,
+                ),
+              ),
+              Expanded(
+                child: PillButton(
+                  label: 'Supprimer',
+                  icon: LucideIcons.trash2,
+                  tone: ButtonTone.danger,
+                  expand: true,
+                  onPressed: _delete,
+                ),
+              ),
+            ],
+          ),
         PillButton(
-          label: _initial == null ? texts.addLabel : 'Enregistrer',
+          label: _edited == null ? texts.addLabel : 'Enregistrer',
           onPressed: _submit,
         ),
       ],
@@ -98,7 +147,7 @@ class _MovementFormSheetState extends ConsumerState<MovementFormSheet> {
           label: 'Montant',
           controller: _amount,
           large: true,
-          autofocus: _initial == null,
+          autofocus: widget.initial == null,
           hint: '0',
           suffix: '€',
           error: _amountError,
