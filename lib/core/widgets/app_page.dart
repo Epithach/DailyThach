@@ -33,7 +33,16 @@ class AppPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
-      bottomNavigationBar: bottomBar,
+      // Au-dessus de la barre de navigation quand la page en a une.
+      bottomNavigationBar: bottomBar == null
+          ? null
+          : SafeArea(
+              minimum: const EdgeInsets.only(bottom: 20),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                child: bottomBar,
+              ),
+            ),
       // `MediaQuery` contient ici la hauteur de la barre de navigation en verre.
       body: Builder(
         builder: (context) => ListView(
