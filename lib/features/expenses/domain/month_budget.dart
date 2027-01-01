@@ -31,6 +31,9 @@ class MonthBudget {
   final MonthSummary upcoming;
   final int goalCents;
 
+  /// Rien n'est encore saisi pour ce mois.
+  bool get isEmpty => summary.isEmpty && upcoming.isEmpty && goalCents == 0;
+
   int get _spentCents => summary.expenseCents + upcoming.expenseCents;
 
   /// Rentrées du mois, objectif d'économie déduit.
