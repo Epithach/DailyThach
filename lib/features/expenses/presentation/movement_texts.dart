@@ -8,6 +8,7 @@ class MovementTexts {
     required this.emptyList,
     required this.newTitle,
     required this.editTitle,
+    required this.deleteTitle,
     required this.addLabel,
     required this.counterparty,
   });
@@ -23,6 +24,7 @@ class MovementTexts {
     emptyList: 'Aucune dépense ce mois-ci.',
     newTitle: 'Nouvelle dépense',
     editTitle: 'Modifier la dépense',
+    deleteTitle: 'Supprimer la dépense ?',
     addLabel: 'Ajouter la dépense',
     counterparty: 'Bénéficiaire',
   );
@@ -33,6 +35,7 @@ class MovementTexts {
     emptyList: 'Aucune rentrée ce mois-ci.',
     newTitle: 'Nouvelle rentrée',
     editTitle: 'Modifier la rentrée',
+    deleteTitle: 'Supprimer la rentrée ?',
     addLabel: 'Ajouter la rentrée',
     counterparty: 'Provenance',
   );
@@ -42,6 +45,7 @@ class MovementTexts {
   final String emptyList;
   final String newTitle;
   final String editTitle;
+  final String deleteTitle;
   final String addLabel;
   final String counterparty;
 }
