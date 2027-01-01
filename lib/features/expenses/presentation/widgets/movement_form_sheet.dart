@@ -15,21 +15,29 @@ import '../movement_texts.dart';
 
 /// Petite fenêtre de saisie d'une dépense ou d'une rentrée.
 class MovementFormSheet extends ConsumerStatefulWidget {
-  const MovementFormSheet({required this.type, super.key});
+  const MovementFormSheet({required this.type, this.initial, super.key});
 
   final MovementType type;
+
+  /// Mouvement à modifier, ou `null` pour en créer un.
+  final Movement? initial;
 
   @override
   ConsumerState<MovementFormSheet> createState() => _MovementFormSheetState();
 }
 
 class _MovementFormSheetState extends ConsumerState<MovementFormSheet> {
-  final _amount = TextEditingController();
-  final _title = TextEditingController();
-  final _counterparty = TextEditingController();
-  final _note = TextEditingController();
-  late Day _day = ref.read(todayProvider);
-  String? _categoryId;
+  late final Movement? _initial = widget.initial;
+  late final _amount = TextEditingController(
+    text: _initial == null ? '' : centsToInput(_initial.amountCents),
+  );
+  late final _title = TextEditingController(text: _initial?.title);
+  late final _counterparty = TextEditingController(
+    text: _initial?.counterparty,
+  );
+  late final _note = TextEditingController(text: _initial?.note);
+  late Day _day = _initial?.day ?? ref.read(todayProvider);
+  late String? _categoryId = _initial?.categoryId;
 
   /// Les erreurs n'apparaissent qu'après un premier essai de validation.
   bool _submitted = false;
@@ -59,7 +67,7 @@ class _MovementFormSheetState extends ConsumerState<MovementFormSheet> {
         .read(movementRepositoryProvider)
         .save(
           Movement(
-            id: newId(),
+            id: _initial?.id ?? newId(),
             type: widget.type,
             amountCents: _amountCents,
             title: _title.text.trim(),
@@ -78,14 +86,19 @@ class _MovementFormSheetState extends ConsumerState<MovementFormSheet> {
     final categories = ref.watch(categoriesOfTypeProvider(widget.type));
     final texts = MovementTexts.of(widget.type);
     return AppSheet(
-      title: texts.newTitle,
-      actions: [PillButton(label: texts.addLabel, onPressed: _submit)],
+      title: _initial == null ? texts.newTitle : texts.editTitle,
+      actions: [
+        PillButton(
+          label: _initial == null ? texts.addLabel : 'Enregistrer',
+          onPressed: _submit,
+        ),
+      ],
       children: [
         AppTextField(
           label: 'Montant',
           controller: _amount,
           large: true,
-          autofocus: true,
+          autofocus: _initial == null,
           hint: '0',
           suffix: '€',
           error: _amountError,
