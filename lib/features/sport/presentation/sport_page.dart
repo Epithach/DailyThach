@@ -1,13 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/time/day.dart';
 import '../../../core/time/today.dart';
 import '../../../core/widgets/app_page.dart';
+import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/load_error.dart';
 import '../data/sport_repository.dart';
 import '../domain/exercise_type.dart';
 import '../domain/sport_day.dart';
+import '../sport_routes.dart';
 import 'widgets/steps_summary.dart';
 import 'widgets/type_row.dart';
 
@@ -21,6 +25,13 @@ class SportPage extends ConsumerWidget {
     return AppPage(
       title: 'Sport',
       subtitle: today.longLabel.capitalized,
+      actions: [
+        CircleButton(
+          icon: LucideIcons.slidersHorizontal,
+          label: 'Mes objectifs',
+          onPressed: () => context.go(SportPaths.goals),
+        ),
+      ],
       children: switch (ref.watch(sportDayProvider(today))) {
         AsyncError() => const [LoadError()],
         AsyncValue(:final value?) => _content(value),
