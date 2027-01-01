@@ -17,6 +17,7 @@ class Movement {
     this.note = '',
     this.categoryId,
     this.recurrenceId,
+    this.labelIds = const {},
   });
 
   factory Movement.fromJson(Map<String, Object?> json) => Movement(
@@ -29,6 +30,7 @@ class Movement {
     note: json['note'] as String? ?? '',
     categoryId: json['categoryId'] as String?,
     recurrenceId: json['recurrenceId'] as String?,
+    labelIds: {...?(json['labelIds'] as List?)?.cast<String>()},
   );
 
   /// Longueur maximale du descriptif.
@@ -49,6 +51,7 @@ class Movement {
 
   /// Règle mensuelle qui a créé ce mouvement.
   final String? recurrenceId;
+  final Set<String> labelIds;
 
   Movement withCategory(String? id) => _copy(categoryId: () => id);
 
@@ -75,6 +78,7 @@ class Movement {
     note: note,
     categoryId: categoryId == null ? this.categoryId : categoryId(),
     recurrenceId: recurrenceId == null ? this.recurrenceId : recurrenceId(),
+    labelIds: labelIds,
   );
 
   bool get isExpense => type == MovementType.expense;
@@ -92,5 +96,6 @@ class Movement {
     'note': note,
     'categoryId': categoryId,
     'recurrenceId': recurrenceId,
+    'labelIds': labelIds.toList(),
   };
 }
