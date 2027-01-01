@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/storage/new_id.dart';
@@ -13,23 +14,36 @@ import '../../domain/exercise.dart';
 import '../../domain/exercise_type.dart';
 import '../../domain/kilos.dart';
 
-/// Saisie d'un exo fait aujourd'hui. Renvoie `true` une fois enregistré.
+/// Saisie d'un exo fait aujourd'hui, ou modification de [initial].
+/// Renvoie `true` une fois enregistré.
 class ExerciseSheet extends ConsumerStatefulWidget {
-  const ExerciseSheet(this.exercise, {super.key});
+  const ExerciseSheet(this.exercise, {super.key}) : initial = null;
+
+  ExerciseSheet.edit(DoneExercise this.initial, {super.key})
+    : exercise = initial.exercise;
 
   final Exercise exercise;
+  final DoneExercise? initial;
 
   @override
   ConsumerState<ExerciseSheet> createState() => _ExerciseSheetState();
 }
 
 class _ExerciseSheetState extends ConsumerState<ExerciseSheet> {
-  final _minutes = TextEditingController();
-  final _sets = TextEditingController();
-  final _reps = TextEditingController();
-  final _load = TextEditingController();
+  late final _minutes = _controller(widget.initial?.minutes);
+  late final _sets = _controller(widget.initial?.sets);
+  late final _reps = _controller(widget.initial?.reps);
+  late final _load = TextEditingController(
+    text: switch (widget.initial?.loadGrams) {
+      final grams? => gramsToInput(grams),
+      null => '',
+    },
+  );
   String? _minutesError;
   String? _loadError;
+
+  static TextEditingController _controller(int? value) =>
+      TextEditingController(text: value?.toString() ?? '');
 
   @override
   void dispose() {
@@ -51,8 +65,8 @@ class _ExerciseSheetState extends ConsumerState<ExerciseSheet> {
         .read(doneExercisesRepositoryProvider)
         .save(
           DoneExercise(
-            id: newId(),
-            day: ref.read(todayProvider),
+            id: widget.initial?.id ?? newId(),
+            day: widget.initial?.day ?? ref.read(todayProvider),
             exercise: widget.exercise,
             minutes: minutes,
             // Un zéro saisi revient à ne rien saisir.
@@ -64,20 +78,57 @@ class _ExerciseSheetState extends ConsumerState<ExerciseSheet> {
     if (mounted) Navigator.of(context).pop(true);
   }
 
+  Future<void> _delete(DoneExercise exercise) async {
+    final repository = ref.read(doneExercisesRepositoryProvider);
+    final confirmed = await confirmDeletion(
+      context,
+      title: 'Supprimer l’exo ?',
+      message: '« ${exercise.name} » sera retiré de ta journée.',
+    );
+    if (!confirmed) return;
+    await repository.delete(exercise.id);
+    if (mounted) Navigator.of(context).pop(true);
+  }
+
   static int? _positive(int? value) => value == 0 ? null : value;
 
   @override
   Widget build(BuildContext context) {
     return AppSheet(
       title: widget.exercise.name,
-      actions: [PillButton(label: 'Ajouter à ma journée', onPressed: _submit)],
+      actions: [
+        if (widget.initial case final initial?)
+          Row(
+            spacing: 10,
+            children: [
+              Expanded(
+                child: PillButton(
+                  label: 'Supprimer',
+                  icon: LucideIcons.trash2,
+                  tone: ButtonTone.danger,
+                  expand: true,
+                  onPressed: () => _delete(initial),
+                ),
+              ),
+              Expanded(
+                child: PillButton(
+                  label: 'Enregistrer',
+                  expand: true,
+                  onPressed: _submit,
+                ),
+              ),
+            ],
+          )
+        else
+          PillButton(label: 'Ajouter à ma journée', onPressed: _submit),
+      ],
       children: [
         NumberField(
           label: 'Durée',
           controller: _minutes,
           suffix: 'min',
           large: true,
-          autofocus: true,
+          autofocus: widget.initial == null,
           maxDigits: 3,
           error: _minutesError,
           onChanged: (_) => setState(() => _minutesError = null),
