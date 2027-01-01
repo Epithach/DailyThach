@@ -10,6 +10,9 @@ class Movement {
     required this.amountCents,
     required this.title,
     required this.day,
+    this.counterparty = '',
+    this.note = '',
+    this.categoryId,
   });
 
   factory Movement.fromJson(Map<String, Object?> json) => Movement(
@@ -18,7 +21,13 @@ class Movement {
     amountCents: json['amountCents']! as int,
     title: json['title']! as String,
     day: Day.parse(json['day']! as String),
+    counterparty: json['counterparty'] as String? ?? '',
+    note: json['note'] as String? ?? '',
+    categoryId: json['categoryId'] as String?,
   );
+
+  /// Longueur maximale du descriptif.
+  static const maxNoteLength = 20;
 
   final String id;
   final MovementType type;
@@ -27,6 +36,11 @@ class Movement {
   final int amountCents;
   final String title;
   final Day day;
+
+  /// Le bénéficiaire d'une dépense.
+  final String counterparty;
+  final String note;
+  final String? categoryId;
 
   bool get isExpense => type == MovementType.expense;
 
@@ -39,5 +53,8 @@ class Movement {
     'amountCents': amountCents,
     'title': title,
     'day': day.toIso(),
+    'counterparty': counterparty,
+    'note': note,
+    'categoryId': categoryId,
   };
 }

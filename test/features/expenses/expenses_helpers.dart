@@ -16,12 +16,18 @@ Movement movement({
   int cents = 1000,
   String title = 'Courses',
   Day? day,
+  String counterparty = '',
+  String note = '',
+  String? categoryId,
 }) => Movement(
   id: id ?? 'm${(_count++).toString().padLeft(4, '0')}',
   type: type,
   amountCents: cents,
   title: title,
   day: day ?? Day(2026, 12, 16),
+  counterparty: counterparty,
+  note: note,
+  categoryId: categoryId,
 );
 
 Movement income({int cents = 200000, String title = 'Salaire', Day? day}) =>
