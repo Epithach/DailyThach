@@ -19,6 +19,8 @@ Future<Database> openTestDatabase() =>
 
 /// Conteneur de providers pour tester la logique sans interface.
 Future<ProviderContainer> createContainer({DateTime? now}) async {
+  // `todayProvider` écoute la mise en arrière-plan de l'app.
+  TestWidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('fr_FR');
   final database = await openTestDatabase();
   final container = ProviderContainer(
