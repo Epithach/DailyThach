@@ -31,6 +31,8 @@ class MonthSummary {
   final int incomeCents;
   final int expenseCents;
 
+  bool get isEmpty => incomeCents == 0 && expenseCents == 0;
+
   int get balanceCents => incomeCents - expenseCents;
 
   int valueFor(MonthView view) => switch (view) {
