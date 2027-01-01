@@ -122,7 +122,7 @@ class _MovementFormSheetState extends ConsumerState<MovementFormSheet> {
   @override
   Widget build(BuildContext context) {
     final today = ref.watch(todayProvider);
-    final categories = ref.watch(categoriesOfTypeProvider(widget.type));
+    final categories = ref.watch(categoryTreeProvider(widget.type));
     final texts = MovementTexts.of(widget.type);
     return AppSheet(
       title: _edited == null ? texts.newTitle : texts.editTitle,
@@ -196,7 +196,11 @@ class _MovementFormSheetState extends ConsumerState<MovementFormSheet> {
             value: _categoryId,
             options: {
               null: 'Aucune',
-              for (final category in categories) category.id: category.name,
+              for (final (:category, :children) in categories) ...{
+                category.id: category.name,
+                for (final child in children)
+                  child.id: '${category.name} › ${child.name}',
+              },
             },
             onChanged: (id) => setState(() => _categoryId = id),
           ),
