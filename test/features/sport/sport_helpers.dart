@@ -1,0 +1,62 @@
+import 'package:dailythach/core/time/day.dart';
+import 'package:dailythach/features/sport/data/sport_repository.dart';
+import 'package:dailythach/features/sport/domain/done_exercise.dart';
+import 'package:dailythach/features/sport/domain/exercise_type.dart';
+import 'package:dailythach/features/sport/domain/step_count.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Jour des tests : mercredi 16 décembre 2026.
+final wednesday = Day(2026, 12, 16);
+
+var _count = 0;
+
+DoneExercise done({
+  String? id,
+  String name = 'Développé couché',
+  ExerciseType type = ExerciseType.strength,
+  int minutes = 15,
+  Day? day,
+}) => DoneExercise(
+  id: id ?? 'e${(_count++).toString().padLeft(4, '0')}',
+  day: day ?? wednesday,
+  name: name,
+  type: type,
+  minutes: minutes,
+);
+
+/// La journée de la maquette : 5 240 pas, 25 min de renforcement, 20 min de
+/// cardio.
+List<DoneExercise> sampleExercises() => [
+  done(),
+  done(name: 'Squat', minutes: 10),
+  done(name: 'Vélo', type: ExerciseType.cardio, minutes: 20),
+];
+
+/// Remplit la base pour `pumpApp(seed: ...)`.
+Future<void> Function(ProviderContainer) seedSport({
+  int? steps,
+  List<DoneExercise> exercises = const [],
+}) => (container) async {
+  if (steps != null) {
+    await container
+        .read(stepsRepositoryProvider)
+        .save(StepCount(day: wednesday, steps: steps));
+  }
+  for (final exercise in exercises) {
+    await container.read(doneExercisesRepositoryProvider).save(exercise);
+  }
+};
+
+/// Trouve un texte, quelles que soient les espaces insécables des nombres.
+Finder findNumber(String text) => find.byWidgetPredicate(
+  (widget) =>
+      widget is Text &&
+      (widget.data ?? widget.textSpan?.toPlainText())?.replaceAll(
+            RegExp('[\u00A0\u202F]'),
+            ' ',
+          ) ==
+          text,
+  description: 'nombre « $text »',
+);
