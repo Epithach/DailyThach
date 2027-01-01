@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/time/day.dart';
 import '../../../core/time/today.dart';
@@ -68,7 +69,7 @@ class _MonthPagerState extends State<_MonthPager> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: context.colors.background,
       body: Column(
         children: [
           SizedBox(height: MediaQuery.paddingOf(context).top + 12),
