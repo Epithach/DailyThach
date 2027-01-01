@@ -4,6 +4,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/storage/new_id.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/time/today.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/buttons.dart';
@@ -13,6 +15,7 @@ import '../../domain/done_exercise.dart';
 import '../../domain/exercise.dart';
 import '../../domain/exercise_type.dart';
 import '../../domain/kilos.dart';
+import '../../domain/muscle.dart';
 
 /// Saisie d'un exo fait aujourd'hui, ou modification de [initial].
 /// Renvoie `true` une fois enregistré.
@@ -174,6 +177,43 @@ class _ExerciseSheetState extends ConsumerState<ExerciseSheet> {
             ],
           ),
         ],
+        const SizedBox(height: 14),
+        _Muscles(widget.exercise),
+      ],
+    );
+  }
+}
+
+/// Rappel des muscles de l'exo.
+class _Muscles extends StatelessWidget {
+  const _Muscles(this.exercise);
+
+  final Exercise exercise;
+
+  @override
+  Widget build(BuildContext context) {
+    final isMobility = exercise.type == ExerciseType.mobility;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (label, muscles) in [
+          (isMobility ? 'Étire surtout' : 'Principal', exercise.primary),
+          (isMobility ? 'Étire aussi' : 'Secondaire', exercise.secondary),
+        ])
+          if (muscles.isNotEmpty)
+            Text.rich(
+              TextSpan(
+                text: '$label : ',
+                style: TextStyle(color: context.colors.muted),
+                children: [
+                  TextSpan(
+                    text: musclesLabel(muscles).toLowerCase(),
+                    style: TextStyle(color: context.colors.ink),
+                  ),
+                ],
+              ),
+              style: AppText.small,
+            ),
       ],
     );
   }

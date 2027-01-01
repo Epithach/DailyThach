@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'domain/exercise_type.dart';
+import 'presentation/create_exercise_page.dart';
 import 'presentation/day_exercises_page.dart';
 import 'presentation/goals_page.dart';
 import 'presentation/pick_exercise_page.dart';
@@ -15,8 +16,16 @@ abstract final class SportPaths {
   static String add([ExerciseType type = ExerciseType.strength]) =>
       '$home/ajouter?type=${type.name}';
 
+  static String create(ExerciseType type) =>
+      '$home/creer-un-exo?type=${type.name}';
+
   static String exercises(ExerciseType type) => '$home/exos/${type.name}';
 }
+
+/// Type demandé dans l'adresse, le renforcement par défaut.
+ExerciseType _typeOf(GoRouterState state) =>
+    ExerciseType.values.asNameMap()[state.uri.queryParameters['type']] ??
+    ExerciseType.strength;
 
 List<RouteBase> sportRoutes(GlobalKey<NavigatorState> rootKey) => [
   GoRoute(
@@ -31,12 +40,14 @@ List<RouteBase> sportRoutes(GlobalKey<NavigatorState> rootKey) => [
       GoRoute(
         path: 'ajouter',
         parentNavigatorKey: rootKey,
-        builder: (context, state) => PickExercisePage(
-          initialType:
-              ExerciseType.values
-                  .asNameMap()[state.uri.queryParameters['type']] ??
-              ExerciseType.strength,
-        ),
+        builder: (context, state) =>
+            PickExercisePage(initialType: _typeOf(state)),
+      ),
+      GoRoute(
+        path: 'creer-un-exo',
+        parentNavigatorKey: rootKey,
+        builder: (context, state) =>
+            CreateExercisePage(initialType: _typeOf(state)),
       ),
       GoRoute(
         path: 'exos/:type(strength|mobility|cardio)',
