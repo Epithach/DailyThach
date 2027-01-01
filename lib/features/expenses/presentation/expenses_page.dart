@@ -7,6 +7,7 @@ import '../../../core/time/today.dart';
 import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/load_error.dart';
 import '../data/movement_repository.dart';
+import 'widgets/add_movement_buttons.dart';
 import 'widgets/month_overview.dart';
 import 'widgets/month_totals.dart';
 
@@ -38,6 +39,8 @@ class ExpensesPage extends ConsumerWidget {
               MonthTotals(month: month),
               const SizedBox(height: 18),
               MonthOverview(month: month),
+              const SizedBox(height: 24),
+              const AddMovementButtons(),
             ],
     );
   }
