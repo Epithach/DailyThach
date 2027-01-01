@@ -35,11 +35,13 @@ Future<ProviderContainer> createContainer({DateTime? now}) async {
 
 /// Lance l'application entière sur un écran d'iPhone, à l'adresse demandée.
 ///
-/// [seed] remplit la base avant le premier affichage.
+/// [seed] remplit la base avant le premier affichage. [clock] permet de changer
+/// de jour pendant un test.
 Future<ProviderContainer> pumpApp(
   WidgetTester tester, {
   String location = '/',
   DateTime? now,
+  DateTime Function()? clock,
   Size size = const Size(390, 844),
   Future<void> Function(ProviderContainer container)? seed,
   List<Override> overrides = const [],
@@ -55,7 +57,7 @@ Future<ProviderContainer> pumpApp(
   final container = ProviderContainer(
     overrides: [
       databaseProvider.overrideWithValue(database),
-      clockProvider.overrideWithValue(() => now ?? testNow),
+      clockProvider.overrideWithValue(clock ?? () => now ?? testNow),
       ...overrides,
     ],
   );
