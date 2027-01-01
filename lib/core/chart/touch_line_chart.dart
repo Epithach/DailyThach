@@ -26,6 +26,7 @@ class TouchLineChart extends StatelessWidget {
     this.target,
     this.isStep = false,
     this.fromZero = false,
+    this.showDots = false,
     this.minRange = 0,
     super.key,
   });
@@ -52,6 +53,9 @@ class TouchLineChart extends StatelessWidget {
 
   /// Garde toujours le zéro visible.
   final bool fromZero;
+
+  /// Marque chaque point. Sinon, seul le point choisi, ou le dernier, l'est.
+  final bool showDots;
 
   /// Écart minimal entre le bas et le haut de l'échelle.
   final double minRange;
@@ -208,12 +212,13 @@ class TouchLineChart extends StatelessWidget {
                   barWidth: 2,
                   isStrokeCapRound: true,
                   dotData: FlDotData(
-                    checkToShowDot: (spot, _) => spot.x == selected.x,
-                    getDotPainter: (_, _, _, _) => FlDotCirclePainter(
-                      radius: 4.5,
+                    checkToShowDot: (spot, _) =>
+                        showDots || spot.x == selected.x,
+                    getDotPainter: (spot, _, _, _) => FlDotCirclePainter(
+                      radius: spot.x == selected.x ? 4.5 : 2.5,
                       color: colors.accent,
                       strokeColor: colors.background,
-                      strokeWidth: 2,
+                      strokeWidth: spot.x == selected.x ? 2 : 1,
                     ),
                   ),
                   belowBarData: BarAreaData(

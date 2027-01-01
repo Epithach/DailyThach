@@ -14,9 +14,10 @@ import '../data/weight_repository.dart';
 import '../domain/weight_entry.dart';
 import 'sport_texts.dart';
 import 'widgets/big_value.dart';
+import 'widgets/weight_chart.dart';
 import 'widgets/weight_sheet.dart';
 
-/// Dernier poids et liste des relevés.
+/// Dernier poids, évolution et liste des relevés.
 class WeightPage extends ConsumerWidget {
   const WeightPage({super.key});
 
@@ -56,6 +57,8 @@ class WeightPage extends ConsumerWidget {
             details: entries.first.dayLabel(today),
           ),
           const SizedBox(height: 16),
+          WeightChart(entries),
+          const SizedBox(height: 12),
           for (final entry in entries)
             ListRow(
               key: ValueKey(entry.day.toIso()),
