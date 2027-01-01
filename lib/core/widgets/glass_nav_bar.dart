@@ -36,9 +36,9 @@ class GlassNavBar extends StatelessWidget {
           borderRadius: radius,
           boxShadow: const [
             BoxShadow(
-              color: Color(0x24000000),
+              color: Color(0x1F000000),
               blurRadius: 32,
-              offset: Offset(0, 12),
+              // Sans décalage : sous un verre, l'ombre se verrait en double.
               blurStyle: BlurStyle.outer,
             ),
           ],
