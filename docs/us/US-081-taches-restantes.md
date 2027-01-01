@@ -12,7 +12,7 @@ L'accueil montre combien de tâches il reste aujourd'hui, et combien sont en ret
 
 ## Essayer à la main
 
-1. Ajoute deux tâches pour aujourd'hui et coche-en une.
+1. Ajoute deux tâches pour aujourd'hui et coches-en une.
 2. Reviens à l'accueil : il reste une tâche et la barre est à moitié.
 
 ## Critères et tests
