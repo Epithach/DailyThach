@@ -1,0 +1,97 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/storage/new_id.dart';
+import '../../../../core/time/day.dart';
+import '../../../../core/time/today.dart';
+import '../../../../core/widgets/app_sheet.dart';
+import '../../../../core/widgets/buttons.dart';
+import '../../../../core/widgets/fields.dart';
+import '../../data/chore_repository.dart';
+import '../../domain/chore.dart';
+import '../../domain/repetition.dart';
+
+/// Saisie d'une tâche ménagère.
+class ChoreFormSheet extends ConsumerStatefulWidget {
+  const ChoreFormSheet({super.key});
+
+  @override
+  ConsumerState<ChoreFormSheet> createState() => _ChoreFormSheetState();
+}
+
+class _ChoreFormSheetState extends ConsumerState<ChoreFormSheet> {
+  final _title = TextEditingController();
+  final _description = TextEditingController();
+  late Day _start = ref.read(todayProvider);
+  Repetition _repetition = const Repetition.daily();
+  String? _titleError;
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _description.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final title = _title.text.trim();
+    setState(() => _titleError = title.isEmpty ? 'Saisis un titre.' : null);
+    if (title.isEmpty) return;
+    await ref
+        .read(choreRepositoryProvider)
+        .save(
+          Chore(
+            id: newId(),
+            title: title,
+            start: _start,
+            repetition: _repetition,
+            description: _description.text.trim(),
+          ),
+        );
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final today = ref.watch(todayProvider);
+    return AppSheet(
+      title: 'Nouvelle tâche',
+      actions: [PillButton(label: 'Ajouter la tâche', onPressed: _submit)],
+      children: [
+        AppTextField(
+          label: 'Titre',
+          controller: _title,
+          autofocus: true,
+          error: _titleError,
+          onChanged: (_) => setState(() => _titleError = null),
+        ),
+        const SizedBox(height: 10),
+        ChoiceField(
+          label: 'Répétition',
+          value: _repetition,
+          options: {
+            const Repetition.daily(): 'Tous les jours',
+            const Repetition(1, RepetitionUnit.weeks): 'Toutes les semaines',
+            const Repetition(1, RepetitionUnit.months): 'Tous les mois',
+          },
+          onChanged: (value) => setState(() => _repetition = value),
+        ),
+        const SizedBox(height: 10),
+        DateField(
+          label: 'Première fois',
+          value: _start,
+          text: _start.relativeLabel(today),
+          firstDay: today.addMonths(-24),
+          lastDay: today.addMonths(24),
+          onChanged: (day) => setState(() => _start = day),
+        ),
+        const SizedBox(height: 10),
+        AppTextField(
+          label: 'Descriptif (facultatif)',
+          controller: _description,
+          maxLines: 6,
+        ),
+      ],
+    );
+  }
+}

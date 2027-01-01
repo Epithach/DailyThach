@@ -77,5 +77,7 @@ void main() {
   testWidgets('sans tâche, la page invite à en ajouter une', (tester) async {
     await pumpApp(tester, location: '/menage');
     expect(find.text('Aucune tâche pour l’instant'), findsOneWidget);
+    await tester.tapAndSettle(find.text('Ajouter une tâche'));
+    expect(find.text('Nouvelle tâche'), findsOneWidget);
   });
 }
