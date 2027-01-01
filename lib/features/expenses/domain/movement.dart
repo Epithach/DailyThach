@@ -37,7 +37,7 @@ class Movement {
   final String title;
   final Day day;
 
-  /// Le bénéficiaire d'une dépense.
+  /// Le bénéficiaire d'une dépense, ou la provenance d'une rentrée.
   final String counterparty;
   final String note;
   final String? categoryId;

@@ -65,4 +65,25 @@ const defaultCategories = [
     colorIndex: 5,
     type: MovementType.expense,
   ),
+  Category(
+    id: 'salary',
+    name: 'Salaire',
+    icon: 'briefcase',
+    colorIndex: 1,
+    type: MovementType.income,
+  ),
+  Category(
+    id: 'refund',
+    name: 'Remboursement',
+    icon: 'banknote',
+    colorIndex: 0,
+    type: MovementType.income,
+  ),
+  Category(
+    id: 'other-income',
+    name: 'Autre rentrée',
+    icon: 'piggy',
+    colorIndex: 5,
+    type: MovementType.income,
+  ),
 ];

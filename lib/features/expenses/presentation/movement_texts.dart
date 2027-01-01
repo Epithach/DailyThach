@@ -1,0 +1,31 @@
+import '../domain/movement.dart';
+
+/// Textes qui changent entre une dépense et une rentrée.
+class MovementTexts {
+  const MovementTexts._({
+    required this.newTitle,
+    required this.addLabel,
+    required this.counterparty,
+  });
+
+  factory MovementTexts.of(MovementType type) => switch (type) {
+    MovementType.expense => _expense,
+    MovementType.income => _income,
+  };
+
+  static const _expense = MovementTexts._(
+    newTitle: 'Nouvelle dépense',
+    addLabel: 'Ajouter la dépense',
+    counterparty: 'Bénéficiaire',
+  );
+
+  static const _income = MovementTexts._(
+    newTitle: 'Nouvelle rentrée',
+    addLabel: 'Ajouter la rentrée',
+    counterparty: 'Provenance',
+  );
+
+  final String newTitle;
+  final String addLabel;
+  final String counterparty;
+}

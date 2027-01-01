@@ -15,7 +15,7 @@ void main() {
     tester,
   ) async {
     final container = await pumpApp(tester, location: '/depenses');
-    await tester.tapAndSettle(find.text('Ajouter une dépense'));
+    await tester.tapAndSettle(find.text('Dépense'));
 
     await tester.fill('Montant', '6,40');
     await tester.fill('Titre', 'Boulangerie');
@@ -39,7 +39,7 @@ void main() {
 
   testWidgets('le montant et le titre sont obligatoires', (tester) async {
     final container = await pumpApp(tester, location: '/depenses');
-    await tester.tapAndSettle(find.text('Ajouter une dépense'));
+    await tester.tapAndSettle(find.text('Dépense'));
     await tester.tapAndSettle(find.text('Ajouter la dépense'));
     expect(find.text('Saisis un montant supérieur à 0.'), findsOneWidget);
     expect(find.text('Saisis un titre.'), findsOneWidget);
@@ -53,14 +53,14 @@ void main() {
 
   testWidgets('le descriptif s’arrête à 20 caractères', (tester) async {
     await pumpApp(tester, location: '/depenses');
-    await tester.tapAndSettle(find.text('Ajouter une dépense'));
+    await tester.tapAndSettle(find.text('Dépense'));
     await tester.fill('Descriptif', 'Un descriptif beaucoup trop long');
     expect(find.text('20/20'), findsOneWidget);
   });
 
   testWidgets('la date se change dans le calendrier', (tester) async {
     final container = await pumpApp(tester, location: '/depenses');
-    await tester.tapAndSettle(find.text('Ajouter une dépense'));
+    await tester.tapAndSettle(find.text('Dépense'));
     await tester.fill('Montant', '11');
     await tester.fill('Titre', 'Cinéma');
     await tester.tapAndSettle(find.text('16 déc. 2026'));
