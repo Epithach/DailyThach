@@ -1,21 +1,22 @@
 import 'package:intl/intl.dart';
 
+import '../text.dart';
+
 /// Les montants sont des centimes entiers dans toute l'application. Un `double`
 /// ne sait pas représenter 0,10 exactement, et les sommes finiraient fausses.
 final _format = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
-final _integer = NumberFormat.decimalPattern('fr_FR');
 
 /// « 1 079,90 € ». Zéro s'écrit « 0 € ».
 String formatEuros(int cents, {bool withSign = false}) {
   if (cents == 0) return '0\u00A0€';
-  final text = _format.format(cents.abs() / 100);
+  final text = widenSpaces(_format.format(cents.abs() / 100));
   if (cents < 0) return '−$text';
   return withSign ? '+$text' : text;
 }
 
 /// Comme [formatEuros], sans les centimes quand le compte est rond : « 300 € ».
 String formatEurosShort(int cents) => cents % 100 == 0
-    ? '${cents < 0 ? '−' : ''}${_integer.format(cents.abs() ~/ 100)}\u00A0€'
+    ? '${cents < 0 ? '−' : ''}${formatInt(cents.abs() ~/ 100)}\u00A0€'
     : formatEuros(cents);
 
 /// Texte à placer dans un champ de saisie : « 38,50 ».
