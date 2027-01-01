@@ -32,7 +32,7 @@ class AppPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: context.colors.background,
       // Au-dessus de la barre de navigation quand la page en a une.
       bottomNavigationBar: bottomBar == null
           ? null
