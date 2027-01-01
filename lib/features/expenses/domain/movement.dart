@@ -1,5 +1,8 @@
 import '../../../core/time/day.dart';
 
+/// Premier mois que l'on peut consulter ou saisir.
+const oldestMonth = Month(2000, 1);
+
 enum MovementType { expense, income }
 
 /// Une dépense ou une rentrée d'argent.
