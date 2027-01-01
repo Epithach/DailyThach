@@ -29,6 +29,27 @@ final doneExercisesRepositoryProvider = Provider(
   ),
 );
 
+/// Une entrée par changement d'objectif, à partir de son jour.
+final goalsRepositoryProvider = Provider(
+  (ref) => Collection<DatedGoals>(
+    ref.watch(databaseProvider),
+    'sport_goals',
+    idOf: (entry) => entry.from.toIso(),
+    toJson: (entry) => {
+      'from': entry.from.toIso(),
+      'goals': entry.goals.toJson(),
+    },
+    fromJson: (json) => (
+      from: Day.parse(json['from']! as String),
+      goals: SportGoals.fromJson((json['goals']! as Map).cast()),
+    ),
+  ),
+);
+
+final _goalsProvider = StreamProvider<List<DatedGoals>>(
+  (ref) => ref.watch(goalsRepositoryProvider).watchAll(),
+);
+
 final _stepsProvider = StreamProvider<Map<Day, int>>(
   (ref) => ref
       .watch(stepsRepositoryProvider)
@@ -48,17 +69,18 @@ final _doneExercisesProvider = StreamProvider<List<DoneExercise>>(
 final sportDayProvider = Provider.family<AsyncValue<SportDay>, Day>((ref, day) {
   final steps = ref.watch(_stepsProvider);
   final exercises = ref.watch(_doneExercisesProvider);
+  final goals = ref.watch(_goalsProvider);
   return steps
-      .whenData((steps) => steps[day] ?? 0)
+      .combine(exercises, (steps, exercises) => (steps, exercises))
       .combine(
-        exercises,
-        (steps, exercises) => SportDay(
-          steps: steps,
+        goals,
+        (done, goals) => SportDay(
+          steps: done.$1[day] ?? 0,
           exercises: [
-            for (final exercise in exercises)
+            for (final exercise in done.$2)
               if (exercise.day == day) exercise,
           ],
-          goals: SportGoals.defaults,
+          goals: goalsOn(day, goals),
         ),
       );
 });
