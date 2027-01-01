@@ -15,6 +15,7 @@ import 'widgets/add_movement_buttons.dart';
 import 'widgets/month_bar.dart';
 import 'widgets/month_overview.dart';
 import 'widgets/month_totals.dart';
+import 'widgets/savings_goal_row.dart';
 
 /// Page Dépenses : un mois par écran, que l'on fait glisser.
 class ExpensesPage extends ConsumerWidget {
@@ -173,6 +174,8 @@ class _MonthContent extends ConsumerWidget {
               MonthTotals(month: month),
               const SizedBox(height: 18),
               MonthOverview(month: month),
+              const SizedBox(height: 12),
+              SavingsGoalRow(month: month),
               const SizedBox(height: 24),
               AddMovementButtons(month: month),
             ],

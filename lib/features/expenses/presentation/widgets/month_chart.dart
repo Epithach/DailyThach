@@ -6,6 +6,7 @@ import '../../../../core/money/money.dart';
 import '../../../../core/time/day.dart';
 import '../../../../core/time/today.dart';
 import '../../data/movement_repository.dart';
+import '../../data/savings_goal_repository.dart';
 import '../../domain/month_curve.dart';
 import '../../domain/month_summary.dart';
 
@@ -40,6 +41,7 @@ class MonthChart extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final curve = ref.watch(monthCurveProvider((month: month, view: view)));
+    final goal = ref.watch(savingsGoalProvider(month));
     return SizedBox(
       height: 200,
       child: TouchLineChart(
@@ -54,6 +56,10 @@ class MonthChart extends ConsumerWidget {
           for (final day in {1, 8, 16, 24, month.length}) day: '$day',
         },
         formatY: (cents) => formatEurosShort(cents.round()),
+        // L'objectif est une somme à garder : il se compare au solde.
+        target: view == MonthView.balance && goal != null
+            ? (y: goal.toDouble(), label: 'Objectif ${formatEurosShort(goal)}')
+            : null,
         isStep: true,
         fromZero: true,
         // Sans mouvement, l'échelle va de 0 à 100 €.
