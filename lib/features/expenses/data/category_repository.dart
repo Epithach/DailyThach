@@ -5,18 +5,23 @@ import '../../../core/storage/collection.dart';
 import '../../../core/storage/database.dart';
 import '../domain/category.dart';
 import '../domain/movement.dart';
+import '../domain/recurring_rule.dart';
 import 'movement_repository.dart';
+import 'recurrence_repository.dart';
 
 final categoryRepositoryProvider = Provider(
   (ref) => CategoryRepository(
     ref.watch(databaseProvider),
     ref.watch(movementRepositoryProvider),
+    ref.watch(recurrenceRepositoryProvider).rules,
   ),
 );
 
+typedef _Classified = ({List<Movement> movements, List<RecurringRule> rules});
+
 /// Enregistre les catégories, et garde les mouvements cohérents avec elles.
 class CategoryRepository {
-  CategoryRepository(this._database, this._movements)
+  CategoryRepository(this._database, this._movements, this._rules)
     : _categories = Collection(
         _database,
         'categories',
@@ -27,6 +32,7 @@ class CategoryRepository {
 
   final Database _database;
   final Collection<Movement> _movements;
+  final Collection<RecurringRule> _rules;
   final Collection<Category> _categories;
 
   /// Marque la création des catégories de départ. Sans elle, supprimer toutes
@@ -121,19 +127,32 @@ class CategoryRepository {
     for (final child in await _childrenOf(category.id)) child.id,
   };
 
-  Future<List<Movement>> _movementsIn(Set<String> categoryIds) async => [
-    for (final movement in await _movements.readAll())
-      if (categoryIds.contains(movement.categoryId)) movement,
-  ];
+  /// Mouvements classés dans ces catégories, et règles qui en créeront.
+  Future<_Classified> _movementsIn(Set<String> categoryIds) async => (
+    movements: [
+      for (final movement in await _movements.readAll())
+        if (categoryIds.contains(movement.categoryId)) movement,
+    ],
+    rules: [
+      for (final rule in await _rules.readAll())
+        if (categoryIds.contains(rule.template.categoryId)) rule,
+    ],
+  );
 
   Future<void> _assign(
-    List<Movement> movements,
+    _Classified classified,
     String? categoryId,
     DatabaseClient transaction,
   ) async {
-    for (final movement in movements) {
+    for (final movement in classified.movements) {
       await _movements.save(
         movement.withCategory(categoryId),
+        transaction: transaction,
+      );
+    }
+    for (final rule in classified.rules) {
+      await _rules.save(
+        rule.copyWith(template: rule.template.withCategory(categoryId)),
         transaction: transaction,
       );
     }

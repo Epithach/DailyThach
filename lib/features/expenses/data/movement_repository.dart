@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/storage/collection.dart';
 import '../../../core/storage/database.dart';
 import '../../../core/time/day.dart';
+import '../../../core/time/today.dart';
 import '../domain/month_summary.dart';
 import '../domain/movement.dart';
+import 'recurrence_repository.dart';
 
 final movementRepositoryProvider = Provider(
   (ref) => Collection<Movement>(
@@ -17,8 +19,13 @@ final movementRepositoryProvider = Provider(
 );
 
 /// Tous les mouvements, du plus récent au plus ancien.
-final movementsProvider = StreamProvider<List<Movement>>(
-  (ref) => ref
+///
+/// Les mouvements mensuels arrivés à échéance sont créés d'abord, à
+/// l'ouverture de l'app et à chaque nouveau jour.
+final movementsProvider = StreamProvider<List<Movement>>((ref) async* {
+  final today = ref.watch(todayProvider);
+  await ref.watch(recurrenceRepositoryProvider).createDueMovements(today);
+  yield* ref
       .watch(movementRepositoryProvider)
       .watchAll()
       .map(
@@ -27,8 +34,8 @@ final movementsProvider = StreamProvider<List<Movement>>(
             final byDay = b.day.compareTo(a.day);
             return byDay != 0 ? byDay : b.id.compareTo(a.id);
           }),
-      ),
-);
+      );
+});
 
 /// Mouvements d'un mois, du plus récent au plus ancien.
 final monthMovementsProvider = Provider.family<List<Movement>, Month>((

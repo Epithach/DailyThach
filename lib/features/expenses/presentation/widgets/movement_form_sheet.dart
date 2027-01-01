@@ -10,9 +10,12 @@ import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/fields.dart';
 import '../../data/category_repository.dart';
-import '../../data/movement_repository.dart';
+import '../../data/recurrence_repository.dart';
 import '../../domain/movement.dart';
+import '../../domain/recurring_rule.dart';
 import '../movement_texts.dart';
+import 'delete_movement_sheet.dart';
+import 'monthly_fields.dart';
 
 /// Petite fenêtre de saisie d'une dépense ou d'une rentrée.
 class MovementFormSheet extends ConsumerStatefulWidget {
@@ -58,6 +61,16 @@ class _MovementFormSheetState extends ConsumerState<MovementFormSheet> {
     return widget.month.contains(today) ? today : widget.month.lastDay;
   }
 
+  /// Règle du mouvement modifié, lue une seule fois à l'ouverture.
+  late final RecurringRule? _rule = ref.read(
+    recurringRuleProvider(widget.initial?.recurrenceId),
+  );
+  late bool _isMonthly = _rule != null;
+
+  /// Jour choisi à la main. Sinon, celui de la date du mouvement.
+  late int? _dayOfMonth = _rule?.dayOfMonth;
+  late Day? _endDay = _rule?.endDay;
+
   /// Les erreurs n'apparaissent qu'après un premier essai de validation.
   bool _submitted = false;
 
@@ -83,8 +96,8 @@ class _MovementFormSheetState extends ConsumerState<MovementFormSheet> {
     setState(() => _submitted = true);
     if (_amountError != null || _titleError != null) return;
     await ref
-        .read(movementRepositoryProvider)
-        .save(
+        .read(recurrenceRepositoryProvider)
+        .saveMovement(
           Movement(
             id: _edited?.id ?? newId(),
             type: widget.type,
@@ -94,7 +107,12 @@ class _MovementFormSheetState extends ConsumerState<MovementFormSheet> {
             counterparty: _counterparty.text.trim(),
             note: _note.text.trim(),
             categoryId: _categoryId,
+            recurrenceId: _edited?.recurrenceId,
           ),
+          schedule: _isMonthly
+              ? (dayOfMonth: _dayOfMonth ?? _day.day, endDay: _endDay)
+              : null,
+          today: ref.read(todayProvider),
         );
     if (mounted) Navigator.of(context).pop();
   }
@@ -103,19 +121,23 @@ class _MovementFormSheetState extends ConsumerState<MovementFormSheet> {
   void _duplicate() => setState(() {
     _edited = null;
     _day = ref.read(todayProvider);
+    _isMonthly = false;
   });
 
   Future<void> _delete() async {
     final movement = _edited!;
-    final confirmed = await confirmDeletion(
+    final choice = await showDeleteMovementSheet(
       context,
-      title: MovementTexts.of(widget.type).deleteTitle,
-      message:
-          '${movement.title}, ${formatEuros(movement.amountCents)}. '
-          'Cette suppression est définitive.',
+      movement: movement,
+      isMonthly: _rule != null,
     );
-    if (!confirmed) return;
-    await ref.read(movementRepositoryProvider).delete(movement.id);
+    if (choice == null) return;
+    await ref
+        .read(recurrenceRepositoryProvider)
+        .deleteMovement(
+          movement,
+          stopRecurrence: choice == DeleteChoice.stopRecurrence,
+        );
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -210,6 +232,16 @@ class _MovementFormSheetState extends ConsumerState<MovementFormSheet> {
             maxLength: Movement.maxNoteLength,
             textInputAction: TextInputAction.done,
           ),
+        ),
+        MonthlyFields(
+          isMonthly: _isMonthly,
+          onMonthlyChanged: (value) => setState(() => _isMonthly = value),
+          wasMonthly: _edited != null && _rule != null,
+          dayOfMonth: _dayOfMonth ?? _day.day,
+          onDayOfMonthChanged: (day) => setState(() => _dayOfMonth = day),
+          firstDay: _day,
+          endDay: _endDay,
+          onEndDayChanged: (day) => setState(() => _endDay = day),
         ),
       ],
     );
