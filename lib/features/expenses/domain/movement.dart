@@ -16,6 +16,7 @@ class Movement {
     this.counterparty = '',
     this.note = '',
     this.categoryId,
+    this.recurrenceId,
   });
 
   factory Movement.fromJson(Map<String, Object?> json) => Movement(
@@ -27,6 +28,7 @@ class Movement {
     counterparty: json['counterparty'] as String? ?? '',
     note: json['note'] as String? ?? '',
     categoryId: json['categoryId'] as String?,
+    recurrenceId: json['recurrenceId'] as String?,
   );
 
   /// Longueur maximale du descriptif.
@@ -45,15 +47,34 @@ class Movement {
   final String note;
   final String? categoryId;
 
-  Movement withCategory(String? id) => Movement(
-    id: this.id,
+  /// Règle mensuelle qui a créé ce mouvement.
+  final String? recurrenceId;
+
+  Movement withCategory(String? id) => _copy(categoryId: () => id);
+
+  Movement withRecurrence(String? id) => _copy(recurrenceId: () => id);
+
+  /// Le même mouvement, un autre jour.
+  Movement copyAs({required String id, required Day day}) =>
+      _copy(id: id, day: day);
+
+  // Une fonction plutôt qu'une valeur pour les champs facultatifs : on
+  // distingue ainsi « ne change pas » de « mets à null ».
+  Movement _copy({
+    String? id,
+    Day? day,
+    String? Function()? categoryId,
+    String? Function()? recurrenceId,
+  }) => Movement(
+    id: id ?? this.id,
     type: type,
     amountCents: amountCents,
     title: title,
-    day: day,
+    day: day ?? this.day,
     counterparty: counterparty,
     note: note,
-    categoryId: id,
+    categoryId: categoryId == null ? this.categoryId : categoryId(),
+    recurrenceId: recurrenceId == null ? this.recurrenceId : recurrenceId(),
   );
 
   bool get isExpense => type == MovementType.expense;
@@ -70,5 +91,6 @@ class Movement {
     'counterparty': counterparty,
     'note': note,
     'categoryId': categoryId,
+    'recurrenceId': recurrenceId,
   };
 }

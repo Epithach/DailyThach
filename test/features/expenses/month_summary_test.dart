@@ -31,14 +31,14 @@ void main() {
 
   test('ne garde que le mois demandé, le plus récent d’abord', () async {
     final container = await createContainer();
-    container.listen(monthMovementsProvider(december), (_, _) {});
     await seedMovements([
       movement(id: 'a', day: Day(2026, 12, 1)),
       movement(id: 'b', day: Day(2026, 12, 31)),
       movement(id: 'c', day: Day(2026, 11, 30)),
       movement(id: 'd', day: Day(2027, 12, 5)),
     ])(container);
-    await pumpEventQueue();
+    container.listen(monthMovementsProvider(december), (_, _) {});
+    await container.read(movementsProvider.future);
     expect(container.read(monthMovementsProvider(december)).map((m) => m.id), [
       'b',
       'a',
