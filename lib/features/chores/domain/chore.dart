@@ -42,11 +42,17 @@ class Chore {
         : completedDays.difference({day}),
   );
 
-  Chore copyWith({String? description, Set<Day>? completedDays}) => Chore(
+  Chore copyWith({
+    String? title,
+    Day? start,
+    Repetition? repetition,
+    String? description,
+    Set<Day>? completedDays,
+  }) => Chore(
     id: id,
-    title: title,
-    start: start,
-    repetition: repetition,
+    title: title ?? this.title,
+    start: start ?? this.start,
+    repetition: repetition ?? this.repetition,
     description: description ?? this.description,
     completedDays: completedDays ?? this.completedDays,
   );
