@@ -10,6 +10,7 @@ import '../../../../core/widgets/fields.dart';
 import '../../data/chore_repository.dart';
 import '../../domain/chore.dart';
 import '../../domain/repetition.dart';
+import 'next_dates.dart';
 import 'repetition_fields.dart';
 
 /// Saisie d'une tâche ménagère.
@@ -91,6 +92,10 @@ class _ChoreFormSheetState extends ConsumerState<ChoreFormSheet> {
           lastDay: today.addMonths(24),
           onChanged: (day) => setState(() => _start = day),
         ),
+        if (_repetition case final repetition?) ...[
+          const SizedBox(height: 10),
+          NextDates(repetition: repetition, start: _start),
+        ],
         const SizedBox(height: 10),
         AppTextField(
           label: 'Descriptif (facultatif)',
