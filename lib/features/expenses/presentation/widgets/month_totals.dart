@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/money/money.dart';
@@ -6,6 +8,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/time/day.dart';
 import '../../data/movement_repository.dart';
+import '../../domain/movement.dart';
+import '../../expenses_routes.dart';
 
 /// Total gagné et total dépensé du mois, côte à côte.
 class MonthTotals extends ConsumerWidget {
@@ -23,7 +27,12 @@ class MonthTotals extends ConsumerWidget {
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: _Total(label: 'Dépensé', cents: summary.expenseCents),
+          child: _Total(
+            label: 'Dépensé',
+            cents: summary.expenseCents,
+            onTap: () =>
+                context.go(ExpensesPaths.list(MovementType.expense, month)),
+          ),
         ),
       ],
     );
@@ -31,25 +40,40 @@ class MonthTotals extends ConsumerWidget {
 }
 
 class _Total extends StatelessWidget {
-  const _Total({required this.label, required this.cents});
+  const _Total({required this.label, required this.cents, this.onTap});
 
   final String label;
   final int cents;
 
+  /// Ouvre le détail. Une flèche apparaît à côté du libellé.
+  final VoidCallback? onTap;
+
   @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: AppText.small.copyWith(color: context.colors.muted)),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            formatEuros(cents),
-            style: AppText.title.copyWith(fontWeight: FontWeight.w500),
-          ),
+  Widget build(BuildContext context) {
+    final muted = context.colors.muted;
+    return MergeSemantics(
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(label, style: AppText.small.copyWith(color: muted)),
+                if (onTap != null)
+                  Icon(LucideIcons.chevronRight, size: 16, color: muted),
+              ],
+            ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                formatEuros(cents),
+                style: AppText.title.copyWith(fontWeight: FontWeight.w500),
+              ),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
