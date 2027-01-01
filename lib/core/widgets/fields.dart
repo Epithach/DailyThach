@@ -45,6 +45,7 @@ class FieldFrame extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
+            focusColor: colors.ink.withValues(alpha: .04),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(14, 9, 14, 9),
               child: Row(
