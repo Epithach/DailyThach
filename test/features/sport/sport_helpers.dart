@@ -1,6 +1,7 @@
 import 'package:dailythach/core/time/day.dart';
 import 'package:dailythach/features/sport/data/sport_repository.dart';
 import 'package:dailythach/features/sport/domain/done_exercise.dart';
+import 'package:dailythach/features/sport/domain/exercise.dart';
 import 'package:dailythach/features/sport/domain/exercise_type.dart';
 import 'package:dailythach/features/sport/domain/step_count.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,12 +19,17 @@ DoneExercise done({
   ExerciseType type = ExerciseType.strength,
   int minutes = 15,
   Day? day,
+  int? sets,
+  int? reps,
+  int? loadGrams,
 }) => DoneExercise(
   id: id ?? 'e${(_count++).toString().padLeft(4, '0')}',
   day: day ?? wednesday,
-  name: name,
-  type: type,
+  exercise: Exercise(id: name, name: name, type: type),
   minutes: minutes,
+  sets: sets,
+  reps: reps,
+  loadGrams: loadGrams,
 );
 
 /// La journée de la maquette : 5 240 pas, 25 min de renforcement, 20 min de

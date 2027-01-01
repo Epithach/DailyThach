@@ -15,6 +15,7 @@ class ExerciseRow extends StatelessWidget {
   Widget build(BuildContext context) => ListRow(
     leading: Icon(exercise.type.icon, size: 22),
     title: exercise.name,
+    subtitle: exercise.effortLabel,
     trailing: Text(
       '${exercise.minutes} min',
       style: AppText.body.copyWith(fontWeight: FontWeight.w500),

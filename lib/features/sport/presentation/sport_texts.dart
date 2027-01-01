@@ -1,7 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../core/text.dart';
+import '../domain/done_exercise.dart';
 import '../domain/exercise_type.dart';
+import '../domain/kilos.dart';
 import '../domain/sport_day.dart';
 
 extension ExerciseTypeIcon on ExerciseType {
@@ -10,6 +13,20 @@ extension ExerciseTypeIcon on ExerciseType {
     ExerciseType.mobility => LucideIcons.personStanding,
     ExerciseType.cardio => LucideIcons.heartPulse,
   };
+}
+
+extension DoneExerciseTexts on DoneExercise {
+  /// « 4 × 10 à 40 kg ». Vide si rien n'a été précisé.
+  String get effortLabel {
+    final effort = switch ((sets, reps)) {
+      (final sets?, final reps?) => '$sets × $reps',
+      (final sets?, null) => countLabel(sets, 'série'),
+      (null, final reps?) => countLabel(reps, 'répétition'),
+      _ => null,
+    };
+    final load = loadGrams == null ? null : '${gramsToInput(loadGrams!)} kg';
+    return [?effort, ?load].join(' à ');
+  }
 }
 
 extension SportDayTexts on SportDay {

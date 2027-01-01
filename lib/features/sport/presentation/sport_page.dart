@@ -12,6 +12,7 @@ import '../data/sport_repository.dart';
 import '../domain/exercise_type.dart';
 import '../domain/sport_day.dart';
 import '../sport_routes.dart';
+import 'widgets/exercise_row.dart';
 import 'widgets/steps_summary.dart';
 import 'widgets/type_row.dart';
 
@@ -31,6 +32,12 @@ class SportPage extends ConsumerWidget {
           label: 'Mes objectifs',
           onPressed: () => context.go(SportPaths.goals),
         ),
+        CircleButton(
+          icon: LucideIcons.plus,
+          label: 'Ajouter un exo',
+          tone: ButtonTone.primary,
+          onPressed: () => context.push(SportPaths.add()),
+        ),
       ],
       children: switch (ref.watch(sportDayProvider(today))) {
         AsyncError() => const [LoadError()],
@@ -44,5 +51,11 @@ class SportPage extends ConsumerWidget {
     const SizedBox(height: 20),
     StepsSummary(day),
     for (final type in ExerciseType.values) TypeRow(type: type, day: day),
+    if (day.exercises.isNotEmpty) ...[
+      const AppDivider(space: 20),
+      const SectionTitle('Exos du jour'),
+      for (final exercise in day.exercises)
+        ExerciseRow(exercise, key: ValueKey(exercise.id)),
+    ],
   ];
 }
