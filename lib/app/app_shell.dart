@@ -58,22 +58,30 @@ class _AppShellState extends State<AppShell>
       parent: _transition,
       curve: Curves.easeOutCubic,
     );
-    return Scaffold(
-      extendBody: true,
-      body: FadeTransition(
-        opacity: curve,
-        child: SlideTransition(
-          position: Tween(
-            begin: const Offset(0, .015),
-            end: Offset.zero,
-          ).animate(curve),
-          child: widget.shell,
+    final onHome = widget.shell.currentIndex == 0;
+    return PopScope(
+      // Le retour du système ramène d'abord à l'accueil.
+      canPop: onHome,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _select(0);
+      },
+      child: Scaffold(
+        extendBody: true,
+        body: FadeTransition(
+          opacity: curve,
+          child: SlideTransition(
+            position: Tween(
+              begin: const Offset(0, .015),
+              end: Offset.zero,
+            ).animate(curve),
+            child: widget.shell,
+          ),
         ),
-      ),
-      bottomNavigationBar: GlassNavBar(
-        destinations: AppShell.destinations,
-        currentIndex: widget.shell.currentIndex,
-        onSelected: _select,
+        bottomNavigationBar: GlassNavBar(
+          destinations: AppShell.destinations,
+          currentIndex: widget.shell.currentIndex,
+          onSelected: _select,
+        ),
       ),
     );
   }
