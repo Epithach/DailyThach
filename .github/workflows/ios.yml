@@ -1,0 +1,67 @@
+# Fabrique l'application iPhone sur un Mac prêté par GitHub.
+#
+# Ce contrôle est plus long que la CI : il ne se lance que si un fichier qui
+# touche à iOS change, à la main, ou pour une version (tag v*).
+name: iOS
+
+on:
+  pull_request:
+    paths:
+      - "ios/**"
+      - "pubspec.lock"
+      - ".github/workflows/ios.yml"
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: "3.50.4"
+
+jobs:
+  ipa:
+    name: Build iPhone (non signé)
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter build ios --release --no-codesign
+      # Un fichier .ipa est un zip qui contient l'application dans « Payload ».
+      # Il n'est pas signé : Sideloadly le signe au moment de l'installation.
+      - name: Assembler l'IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry DailyThach.ipa Payload
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dailythach-ipa
+          path: DailyThach.ipa
+          retention-days: 14
+
+  publication:
+    name: Publier la version
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: ipa
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dailythach-ipa
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: DailyThach.ipa
+          generate_release_notes: true

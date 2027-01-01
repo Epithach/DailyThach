@@ -1,0 +1,61 @@
+# Contrôle chaque pull request, et chaque arrivée sur develop ou main.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Un nouveau commit sur la même branche annule le contrôle précédent.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: "3.50.4"
+
+jobs:
+  qualite:
+    name: Format, analyse et tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed .
+      - name: Analyse statique
+        run: flutter analyze
+      - name: Tests
+        run: flutter test --coverage
+      - uses: actions/upload-artifact@v7
+        with:
+          name: couverture
+          path: coverage/lcov.info
+          retention-days: 7
+
+  web:
+    name: Build web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter build web --release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dailythach-web
+          path: build/web
+          retention-days: 7

@@ -1,0 +1,43 @@
+# Met en ligne la version de develop sur GitHub Pages.
+#
+# Désactivé au départ. Pour l'activer, voir docs/ci-cd.md.
+name: Déploiement web
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: "3.50.4"
+
+jobs:
+  deploiement:
+    if: vars.DEPLOIEMENT_WEB == 'oui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/web
+      - id: pages
+        uses: actions/deploy-pages@v5
