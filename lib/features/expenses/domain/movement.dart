@@ -45,6 +45,17 @@ class Movement {
   final String note;
   final String? categoryId;
 
+  Movement withCategory(String? id) => Movement(
+    id: this.id,
+    type: type,
+    amountCents: amountCents,
+    title: title,
+    day: day,
+    counterparty: counterparty,
+    note: note,
+    categoryId: id,
+  );
+
   bool get isExpense => type == MovementType.expense;
 
   /// Négatif pour une dépense.

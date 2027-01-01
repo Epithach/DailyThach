@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,6 +10,7 @@ import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/load_error.dart';
 import '../data/movement_repository.dart';
 import '../domain/movement.dart';
+import '../expenses_routes.dart';
 import 'widgets/add_movement_buttons.dart';
 import 'widgets/month_bar.dart';
 import 'widgets/month_overview.dart';
@@ -132,14 +134,18 @@ class _MonthHeader extends StatelessWidget {
             ),
           ),
         ),
-        Visibility.maintain(
-          visible: onNext != null,
-          child: IconButton(
+        if (onNext != null)
+          IconButton(
             tooltip: 'Mois suivant',
             onPressed: onNext,
             icon: const Icon(LucideIcons.chevronRight),
+          )
+        else
+          IconButton(
+            tooltip: 'Catégories',
+            onPressed: () => context.go(ExpensesPaths.categories),
+            icon: const Icon(LucideIcons.shapes, size: 22),
           ),
-        ),
       ],
     ),
   );
