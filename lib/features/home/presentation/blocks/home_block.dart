@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,6 +13,34 @@ abstract final class HomeBlock {
 
   static bool isCompact(BuildContext context) =>
       MediaQuery.sizeOf(context).height < 740;
+}
+
+/// Rend tout un bloc cliquable, pour ouvrir la page de son domaine.
+class HomeBlockLink extends StatelessWidget {
+  const HomeBlockLink({
+    required this.path,
+    required this.label,
+    required this.child,
+    super.key,
+  });
+
+  final String path;
+
+  /// Lu par VoiceOver, par exemple « Ouvrir les dépenses ».
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    button: true,
+    onTapHint: label,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => context.go(path),
+      child: child,
+    ),
+  );
 }
 
 /// Bloc d'un domaine sans donnée : il propose de commencer la saisie.

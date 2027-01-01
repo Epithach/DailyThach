@@ -9,7 +9,10 @@ import '../../../core/time/day.dart';
 import '../../../core/time/today.dart';
 import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/buttons.dart';
+import '../../chores/chores_routes.dart';
+import '../../expenses/expenses_routes.dart';
 import '../../settings/settings_routes.dart';
+import '../../sport/sport_routes.dart';
 import 'blocks/chores_block.dart';
 import 'blocks/home_block.dart';
 import 'blocks/money_block.dart';
@@ -47,11 +50,23 @@ class HomePage extends ConsumerWidget {
       ),
       children: [
         SizedBox(height: HomeBlock.spacing(context)),
-        const MoneyBlock(),
+        const HomeBlockLink(
+          path: ExpensesPaths.home,
+          label: 'Ouvrir les dépenses',
+          child: MoneyBlock(),
+        ),
         divider,
-        const SportBlock(),
+        const HomeBlockLink(
+          path: SportPaths.home,
+          label: 'Ouvrir le sport',
+          child: SportBlock(),
+        ),
         divider,
-        const ChoresBlock(),
+        const HomeBlockLink(
+          path: ChoresPaths.home,
+          label: 'Ouvrir le ménage',
+          child: ChoresBlock(),
+        ),
       ],
     );
   }
