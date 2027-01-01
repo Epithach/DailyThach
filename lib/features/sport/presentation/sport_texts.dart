@@ -19,6 +19,13 @@ extension ExerciseTypeIcon on ExerciseType {
 String formatWeight(int grams) =>
     '${grams ~/ 1000},${grams % 1000 ~/ 100}\u00A0kg';
 
+/// « −1,2 kg », « +0,4 kg », ou « 0,0 kg ».
+String formatWeightChange(int grams) => switch (grams) {
+  < 0 => '−${formatWeight(-grams)}',
+  0 => formatWeight(0),
+  _ => '+${formatWeight(grams)}',
+};
+
 extension DoneExerciseTexts on DoneExercise {
   /// « 4 × 10 à 40 kg ». Vide si rien n'a été précisé.
   String get effortLabel {
