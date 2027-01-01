@@ -50,7 +50,7 @@ class _WeightChartState extends ConsumerState<WeightChart> {
         ),
         const SizedBox(height: 18),
         _ChartTitle(trend: trend, selected: selected),
-        const SizedBox(height: 10),
+        const SizedBox(height: 18),
         if (trend.entries.isNotEmpty)
           SizedBox(
             height: 210,
