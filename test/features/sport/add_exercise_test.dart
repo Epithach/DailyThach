@@ -62,7 +62,11 @@ void main() {
   });
 
   testWidgets('ajouter un exo de renforcement', (tester) async {
-    final container = await pumpApp(tester, location: '/sport');
+    final container = await pumpApp(
+      tester,
+      location: '/sport',
+      size: tallScreen,
+    );
     await tester.tapAndSettle(find.byTooltip('Ajouter un exo'));
     await tester.enterText(find.byType(TextField), 'couche');
     await tester.settle();

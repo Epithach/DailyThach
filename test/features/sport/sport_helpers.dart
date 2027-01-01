@@ -3,6 +3,7 @@ import 'package:dailythach/features/sport/data/sport_repository.dart';
 import 'package:dailythach/features/sport/domain/done_exercise.dart';
 import 'package:dailythach/features/sport/domain/exercise.dart';
 import 'package:dailythach/features/sport/domain/exercise_type.dart';
+import 'package:dailythach/features/sport/domain/muscle.dart';
 import 'package:dailythach/features/sport/domain/step_count.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// Jour des tests : mercredi 16 décembre 2026.
 final wednesday = Day(2026, 12, 16);
+
+/// Écran assez haut pour afficher toute la page Sport sans défiler.
+const tallScreen = Size(390, 1600);
 
 var _count = 0;
 
@@ -22,10 +26,18 @@ DoneExercise done({
   int? sets,
   int? reps,
   int? loadGrams,
+  Set<Muscle> primary = const {},
+  Set<Muscle> secondary = const {},
 }) => DoneExercise(
   id: id ?? 'e${(_count++).toString().padLeft(4, '0')}',
   day: day ?? wednesday,
-  exercise: Exercise(id: name, name: name, type: type),
+  exercise: Exercise(
+    id: name,
+    name: name,
+    type: type,
+    primary: primary,
+    secondary: secondary,
+  ),
   minutes: minutes,
   sets: sets,
   reps: reps,

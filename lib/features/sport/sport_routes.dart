@@ -5,6 +5,7 @@ import 'domain/exercise_type.dart';
 import 'presentation/create_exercise_page.dart';
 import 'presentation/day_exercises_page.dart';
 import 'presentation/goals_page.dart';
+import 'presentation/muscles_page.dart';
 import 'presentation/pick_exercise_page.dart';
 import 'presentation/sport_page.dart';
 
@@ -12,6 +13,7 @@ abstract final class SportPaths {
   static const home = '/sport';
 
   static const goals = '$home/objectifs';
+  static const muscles = '$home/muscles';
 
   static String add([ExerciseType type = ExerciseType.strength]) =>
       '$home/ajouter?type=${type.name}';
@@ -36,6 +38,11 @@ List<RouteBase> sportRoutes(GlobalKey<NavigatorState> rootKey) => [
         path: 'objectifs',
         parentNavigatorKey: rootKey,
         builder: (context, state) => const GoalsPage(),
+      ),
+      GoRoute(
+        path: 'muscles',
+        parentNavigatorKey: rootKey,
+        builder: (context, state) => const MusclesPage(),
       ),
       GoRoute(
         path: 'ajouter',
