@@ -10,8 +10,10 @@ import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/load_error.dart';
 import '../data/sport_repository.dart';
+import '../domain/exercise_type.dart';
 import '../domain/sport_goals.dart';
 import '../sport_routes.dart';
+import 'sport_texts.dart';
 import 'widgets/goal_field.dart';
 
 /// Réglage des objectifs, valables dès aujourd'hui.
@@ -44,11 +46,18 @@ class _GoalsForm extends ConsumerStatefulWidget {
 
 class _GoalsFormState extends ConsumerState<_GoalsForm> {
   late final _steps = TextEditingController(text: '${widget.initial.steps}');
+  late final _minutes = {
+    for (final type in ExerciseType.values)
+      type: TextEditingController(text: '${widget.initial.minutesFor(type)}'),
+  };
   String? _stepsError;
 
   @override
   void dispose() {
     _steps.dispose();
+    for (final controller in _minutes.values) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
@@ -60,7 +69,14 @@ class _GoalsFormState extends ConsumerState<_GoalsForm> {
     }
     await ref.read(goalsRepositoryProvider).save((
       from: ref.read(todayProvider),
-      goals: SportGoals(steps: steps, minutes: widget.initial.minutes),
+      goals: SportGoals(
+        steps: steps,
+        // Un champ vide vaut 0 : rien à faire.
+        minutes: _minutes.map(
+          (type, controller) =>
+              MapEntry(type, int.tryParse(controller.text) ?? 0),
+        ),
+      ),
     ));
     if (mounted) context.go(SportPaths.home);
   }
@@ -79,9 +95,19 @@ class _GoalsFormState extends ConsumerState<_GoalsForm> {
         error: _stepsError,
         onChanged: () => setState(() => _stepsError = null),
       ),
+      for (final MapEntry(key: type, value: controller) in _minutes.entries)
+        GoalField(
+          icon: type.icon,
+          label: type.label,
+          unit: 'min',
+          controller: controller,
+          step: 5,
+          max: 600,
+        ),
       const SizedBox(height: 14),
       Text(
-        'Les jours passés gardent leur objectif.',
+        '0 minute : rien à faire pour ce type. Les jours passés gardent leur '
+        'objectif.',
         style: AppText.small.copyWith(color: context.colors.muted),
       ),
       const SizedBox(height: 18),

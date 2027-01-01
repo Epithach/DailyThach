@@ -27,6 +27,8 @@ class GoalField extends StatelessWidget {
 
   /// Écart d'un appui sur − ou +.
   final int step;
+
+  /// Valeur la plus haute avec le bouton +.
   final int max;
   final String? error;
   final VoidCallback? onChanged;
