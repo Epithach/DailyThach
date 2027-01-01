@@ -11,10 +11,13 @@ import '../../../../core/widgets/fields.dart';
 import '../../data/category_repository.dart';
 import '../../data/movement_repository.dart';
 import '../../domain/movement.dart';
+import '../movement_texts.dart';
 
-/// Petite fenêtre de saisie d'une dépense.
+/// Petite fenêtre de saisie d'une dépense ou d'une rentrée.
 class MovementFormSheet extends ConsumerStatefulWidget {
-  const MovementFormSheet({super.key});
+  const MovementFormSheet({required this.type, super.key});
+
+  final MovementType type;
 
   @override
   ConsumerState<MovementFormSheet> createState() => _MovementFormSheetState();
@@ -57,7 +60,7 @@ class _MovementFormSheetState extends ConsumerState<MovementFormSheet> {
         .save(
           Movement(
             id: newId(),
-            type: MovementType.expense,
+            type: widget.type,
             amountCents: _amountCents,
             title: _title.text.trim(),
             day: _day,
@@ -72,12 +75,11 @@ class _MovementFormSheetState extends ConsumerState<MovementFormSheet> {
   @override
   Widget build(BuildContext context) {
     final today = ref.watch(todayProvider);
-    final categories = ref.watch(
-      categoriesOfTypeProvider(MovementType.expense),
-    );
+    final categories = ref.watch(categoriesOfTypeProvider(widget.type));
+    final texts = MovementTexts.of(widget.type);
     return AppSheet(
-      title: 'Nouvelle dépense',
-      actions: [PillButton(label: 'Ajouter la dépense', onPressed: _submit)],
+      title: texts.newTitle,
+      actions: [PillButton(label: texts.addLabel, onPressed: _submit)],
       children: [
         AppTextField(
           label: 'Montant',
@@ -99,7 +101,10 @@ class _MovementFormSheetState extends ConsumerState<MovementFormSheet> {
         ),
         const SizedBox(height: 10),
         _FieldRow(
-          left: AppTextField(label: 'Bénéficiaire', controller: _counterparty),
+          left: AppTextField(
+            label: texts.counterparty,
+            controller: _counterparty,
+          ),
           right: DateField(
             label: 'Date',
             value: _day,
