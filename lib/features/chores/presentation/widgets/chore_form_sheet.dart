@@ -10,6 +10,7 @@ import '../../../../core/widgets/fields.dart';
 import '../../data/chore_repository.dart';
 import '../../domain/chore.dart';
 import '../../domain/repetition.dart';
+import 'repetition_fields.dart';
 
 /// Saisie d'une tâche ménagère.
 class ChoreFormSheet extends ConsumerStatefulWidget {
@@ -23,8 +24,11 @@ class _ChoreFormSheetState extends ConsumerState<ChoreFormSheet> {
   final _title = TextEditingController();
   final _description = TextEditingController();
   late Day _start = ref.read(todayProvider);
-  Repetition _repetition = const Repetition.daily();
+
+  /// `null` tant que le nombre saisi n'est pas valide.
+  Repetition? _repetition = const Repetition.daily();
   String? _titleError;
+  String? _repetitionError;
 
   @override
   void dispose() {
@@ -35,8 +39,12 @@ class _ChoreFormSheetState extends ConsumerState<ChoreFormSheet> {
 
   Future<void> _submit() async {
     final title = _title.text.trim();
-    setState(() => _titleError = title.isEmpty ? 'Saisis un titre.' : null);
-    if (title.isEmpty) return;
+    final repetition = _repetition;
+    setState(() {
+      _titleError = title.isEmpty ? 'Saisis un titre.' : null;
+      _repetitionError = repetition == null ? 'Au moins 1.' : null;
+    });
+    if (title.isEmpty || repetition == null) return;
     await ref
         .read(choreRepositoryProvider)
         .save(
@@ -44,7 +52,7 @@ class _ChoreFormSheetState extends ConsumerState<ChoreFormSheet> {
             id: newId(),
             title: title,
             start: _start,
-            repetition: _repetition,
+            repetition: repetition,
             description: _description.text.trim(),
           ),
         );
@@ -66,15 +74,13 @@ class _ChoreFormSheetState extends ConsumerState<ChoreFormSheet> {
           onChanged: (_) => setState(() => _titleError = null),
         ),
         const SizedBox(height: 10),
-        ChoiceField(
-          label: 'Répétition',
-          value: _repetition,
-          options: {
-            const Repetition.daily(): 'Tous les jours',
-            const Repetition(1, RepetitionUnit.weeks): 'Toutes les semaines',
-            const Repetition(1, RepetitionUnit.months): 'Tous les mois',
-          },
-          onChanged: (value) => setState(() => _repetition = value),
+        RepetitionFields(
+          initial: const Repetition.daily(),
+          error: _repetitionError,
+          onChanged: (value) => setState(() {
+            _repetition = value;
+            _repetitionError = null;
+          }),
         ),
         const SizedBox(height: 10),
         DateField(
