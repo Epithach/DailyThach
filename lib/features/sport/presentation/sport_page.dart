@@ -16,6 +16,7 @@ import 'widgets/exercise_row.dart';
 import 'widgets/muscles_section.dart';
 import 'widgets/steps_summary.dart';
 import 'widgets/type_row.dart';
+import 'widgets/weight_section.dart';
 
 /// Journée de sport : pas, renforcement, mobilité et cardio.
 class SportPage extends ConsumerWidget {
@@ -60,5 +61,7 @@ class SportPage extends ConsumerWidget {
       for (final exercise in day.exercises)
         ExerciseRow(exercise, key: ValueKey(exercise.id)),
     ],
+    const SizedBox(height: 20),
+    const WeightSection(),
   ];
 }

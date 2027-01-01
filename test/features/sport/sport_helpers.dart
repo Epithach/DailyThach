@@ -1,10 +1,12 @@
 import 'package:dailythach/core/time/day.dart';
 import 'package:dailythach/features/sport/data/sport_repository.dart';
+import 'package:dailythach/features/sport/data/weight_repository.dart';
 import 'package:dailythach/features/sport/domain/done_exercise.dart';
 import 'package:dailythach/features/sport/domain/exercise.dart';
 import 'package:dailythach/features/sport/domain/exercise_type.dart';
 import 'package:dailythach/features/sport/domain/muscle.dart';
 import 'package:dailythach/features/sport/domain/step_count.dart';
+import 'package:dailythach/features/sport/domain/weight_entry.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -66,6 +68,16 @@ Future<void> Function(ProviderContainer) seedSport({
     await container.read(doneExercisesRepositoryProvider).save(exercise);
   }
 };
+
+/// Relevés de poids en grammes, par jour.
+Future<void> Function(ProviderContainer) seedWeights(Map<Day, int> weights) =>
+    (container) async {
+      for (final MapEntry(key: day, value: grams) in weights.entries) {
+        await container
+            .read(weightRepositoryProvider)
+            .save(WeightEntry(day: day, grams: grams));
+      }
+    };
 
 /// Trouve un texte, quelles que soient les espaces insécables des nombres.
 Finder findNumber(String text) => find.byWidgetPredicate(
