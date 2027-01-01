@@ -73,7 +73,8 @@ class _MovementListPageState extends ConsumerState<MovementListPage> {
 
     void open([Movement? movement]) => showAppSheet<void>(
       context,
-      (context) => MovementFormSheet(type: type, initial: movement),
+      (context) =>
+          MovementFormSheet(type: type, month: month, initial: movement),
     );
 
     return PopScope(

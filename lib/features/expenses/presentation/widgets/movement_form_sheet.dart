@@ -16,9 +16,17 @@ import '../movement_texts.dart';
 
 /// Petite fenêtre de saisie d'une dépense ou d'une rentrée.
 class MovementFormSheet extends ConsumerStatefulWidget {
-  const MovementFormSheet({required this.type, this.initial, super.key});
+  const MovementFormSheet({
+    required this.type,
+    required this.month,
+    this.initial,
+    super.key,
+  });
 
   final MovementType type;
+
+  /// Mois affiché, dans lequel tombe la date proposée.
+  final Month month;
 
   /// Mouvement à modifier, ou `null` pour en créer un.
   final Movement? initial;
@@ -41,8 +49,14 @@ class _MovementFormSheetState extends ConsumerState<MovementFormSheet> {
     text: widget.initial?.counterparty,
   );
   late final _note = TextEditingController(text: widget.initial?.note);
-  late Day _day = widget.initial?.day ?? ref.read(todayProvider);
+  late Day _day = widget.initial?.day ?? _defaultDay;
   late String? _categoryId = widget.initial?.categoryId;
+
+  /// Aujourd'hui, ou le dernier jour d'un mois passé.
+  Day get _defaultDay {
+    final today = ref.read(todayProvider);
+    return widget.month.contains(today) ? today : widget.month.lastDay;
+  }
 
   /// Les erreurs n'apparaissent qu'après un premier essai de validation.
   bool _submitted = false;
@@ -170,7 +184,7 @@ class _MovementFormSheetState extends ConsumerState<MovementFormSheet> {
           right: DateField(
             label: 'Date',
             value: _day,
-            firstDay: Day(2000, 1, 1),
+            firstDay: oldestMonth.firstDay,
             lastDay: Month.of(today).lastDay,
             onChanged: (day) => setState(() => _day = day),
           ),
