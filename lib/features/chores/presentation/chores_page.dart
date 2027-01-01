@@ -6,11 +6,14 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/time/day.dart';
 import '../../../core/time/today.dart';
 import '../../../core/widgets/app_page.dart';
+import '../../../core/widgets/app_sheet.dart';
+import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/load_error.dart';
 import '../data/chore_repository.dart';
 import '../domain/chore_status.dart';
 import '../domain/chores_overview.dart';
 import 'chore_texts.dart';
+import 'widgets/chore_form_sheet.dart';
 import 'widgets/chore_row.dart';
 import 'widgets/chores_summary.dart';
 
@@ -20,16 +23,31 @@ class ChoresPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    void add() =>
+        showAppSheet<void>(context, (context) => const ChoreFormSheet());
     return AppPage(
       title: 'Ménage',
       subtitle: ref.watch(todayProvider).longLabel.capitalized,
+      actions: [
+        CircleButton(
+          icon: LucideIcons.plus,
+          label: 'Ajouter une tâche',
+          tone: ButtonTone.primary,
+          onPressed: add,
+        ),
+      ],
       children: switch (ref.watch(choresOverviewProvider)) {
         AsyncValue(hasError: true) => const [LoadError()],
-        AsyncValue(:final value?) when value.isEmpty => const [
+        AsyncValue(:final value?) when value.isEmpty => [
           EmptyState(
             icon: LucideIcons.sparkles,
             title: 'Aucune tâche pour l’instant',
             message: 'Ajoute la première, par exemple l’aspirateur tous les 2 jours.',
+            action: PillButton(
+              label: 'Ajouter une tâche',
+              icon: LucideIcons.plus,
+              onPressed: add,
+            ),
           ),
         ],
         AsyncValue(:final value?) => [
