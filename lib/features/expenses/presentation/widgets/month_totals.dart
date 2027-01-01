@@ -23,7 +23,12 @@ class MonthTotals extends ConsumerWidget {
     return Row(
       children: [
         Expanded(
-          child: _Total(label: 'Gagné', cents: summary.incomeCents),
+          child: _Total(
+            label: 'Gagné',
+            cents: summary.incomeCents,
+            onTap: () =>
+                context.go(ExpensesPaths.list(MovementType.income, month)),
+          ),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -40,13 +45,13 @@ class MonthTotals extends ConsumerWidget {
 }
 
 class _Total extends StatelessWidget {
-  const _Total({required this.label, required this.cents, this.onTap});
+  const _Total({required this.label, required this.cents, required this.onTap});
 
   final String label;
   final int cents;
 
-  /// Ouvre le détail. Une flèche apparaît à côté du libellé.
-  final VoidCallback? onTap;
+  /// Ouvre le détail.
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -60,8 +65,7 @@ class _Total extends StatelessWidget {
             Row(
               children: [
                 Text(label, style: AppText.small.copyWith(color: muted)),
-                if (onTap != null)
-                  Icon(LucideIcons.chevronRight, size: 16, color: muted),
+                Icon(LucideIcons.chevronRight, size: 16, color: muted),
               ],
             ),
             FittedBox(
