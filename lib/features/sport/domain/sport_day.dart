@@ -41,6 +41,9 @@ class SportDay {
   static double _progress(int done, int goal) =>
       goal == 0 || done >= goal ? 1 : done / goal;
 
+  /// Pas encore à faire, jamais négatif.
+  int get stepsLeft => steps >= goals.steps ? 0 : goals.steps - steps;
+
   /// Minutes encore à faire, jamais négatif.
   int minutesLeft(ExerciseType type) {
     final left = goals.minutesFor(type) - minutesDone(type);
