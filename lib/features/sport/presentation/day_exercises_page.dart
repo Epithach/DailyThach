@@ -1,13 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/time/day.dart';
 import '../../../core/time/today.dart';
 import '../../../core/widgets/app_page.dart';
+import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/load_error.dart';
 import '../data/sport_repository.dart';
 import '../domain/exercise_type.dart';
 import '../domain/sport_day.dart';
+import '../sport_routes.dart';
 import 'sport_texts.dart';
 import 'widgets/big_value.dart';
 import 'widgets/exercise_row.dart';
@@ -26,7 +30,15 @@ class DayExercisesPage extends ConsumerWidget {
       subtitle: today.longLabel.capitalized,
       children: switch (ref.watch(sportDayProvider(today))) {
         AsyncError() => const [LoadError()],
-        AsyncValue(:final value?) => _content(value),
+        AsyncValue(:final value?) => [
+          ..._content(value),
+          const SizedBox(height: 20),
+          PillButton(
+            label: 'Ajouter un exo',
+            icon: LucideIcons.plus,
+            onPressed: () => context.push(SportPaths.add(type)),
+          ),
+        ],
         _ => const [],
       },
     );
