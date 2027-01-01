@@ -8,6 +8,7 @@ import '../../../core/time/today.dart';
 import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/load_error.dart';
+import '../../../core/widgets/progress.dart';
 import '../data/sport_repository.dart';
 import '../domain/exercise_type.dart';
 import '../domain/sport_day.dart';
@@ -58,6 +59,8 @@ class DayExercisesPage extends ConsumerWidget {
           _ => 'encore $left min sur $goal',
         },
       ),
+      const SizedBox(height: 12),
+      if (goal > 0) ThinProgressBar(value: day.progressOf(type)),
       const SizedBox(height: 12),
       if (exercises.isEmpty)
         EmptyState(
